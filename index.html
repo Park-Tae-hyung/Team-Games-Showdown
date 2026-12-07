@@ -511,6 +511,63 @@ select.inp option{background:var(--panel)}
 .player>.artbg.top::after{background:linear-gradient(180deg,rgba(8,14,40,.86) 0%,rgba(8,14,40,.72) 45%,rgba(8,14,40,.45) 80%,rgba(8,14,40,.35) 100%)}
 .cheerj img{animation:mCheer .8s ease-in-out infinite}
 .pchr.bob img{animation:mIdle 1.4s ease-in-out infinite}
+/* ===== 결과형 게임 2D 공개 연출 ===== */
+.rvw{position:relative;height:100%;display:flex;flex-direction:column;gap:12px;padding:14px;overflow:hidden;border-radius:24px;background:radial-gradient(120% 90% at 50% 0%,rgba(80,60,160,.55),rgba(10,16,48,.85))}
+.rvsweep{position:absolute;inset:-40%;background:conic-gradient(from 0deg at 50% 0%,transparent 0 40deg,rgba(255,240,180,.10) 50deg,transparent 60deg 300deg,rgba(255,240,180,.08) 310deg,transparent 320deg);animation:rvspin 9s linear infinite;pointer-events:none}
+@keyframes rvspin{to{transform:rotate(360deg)}}
+.rvtop{position:relative;display:flex;align-items:center;gap:12px;justify-content:center;font-size:22px}
+.rvtop .rvlock{font-size:30px;animation:mOops 2.4s ease-in-out infinite}
+.rvtop .rvsub{font-size:14px;opacity:.7;font-weight:700}
+.rvgrid{position:relative;flex:1;min-height:0;display:grid;gap:14px;align-content:center}
+.rvc{perspective:900px;min-height:0}
+.rvin{position:relative;height:100%;min-height:210px;transition:transform .8s cubic-bezier(.3,1.4,.4,1);transform-style:preserve-3d}
+.rvc.flip .rvin{transform:rotateY(180deg)}
+.rvf{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px;border:3px solid var(--c);background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.04));box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 0 30px color-mix(in srgb,var(--c) 25%,transparent)}
+.rvf.back{transform:rotateY(180deg);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 55%,#13204d),#13204d)}
+.rvh{display:flex;align-items:center;gap:6px;font-weight:900;font-size:16px}
+.rvch{height:118px;display:flex;align-items:flex-end}
+.rvsway img{animation:rvsway 1.6s ease-in-out infinite}
+@keyframes rvsway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(-3px)}}
+.rvq{font-size:34px;font-weight:900;letter-spacing:4px;background:linear-gradient(90deg,#fff,#ffd23f,#fff);background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rvshim 1.6s linear infinite}
+@keyframes rvshim{to{background-position:-200% 0}}
+.rvdots{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;max-width:90%}
+.rvdots i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.2);transition:.3s}
+.rvdots i.ok{background:#2ee6b6;box-shadow:0 0 8px #2ee6b6}.rvdots i.x{background:#ff5f7a}
+.rvst{font-size:13px;font-weight:800;opacity:.85}
+.rvc.sub .rvf.front{border-style:double;border-width:5px}
+.rvc.none{opacity:.45}
+.rvc.pop .rvin{animation:rvpop .5s}
+@keyframes rvpop{40%{transform:scale(1.08)}}
+.rvw.tense .rvch img{animation:rvshake .25s linear infinite}
+@keyframes rvshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-2px) rotate(-1deg)}75%{transform:translateX(2px) rotate(1deg)}}
+.rvcount{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:200px;font-weight:900;color:#fff;opacity:0;pointer-events:none;text-shadow:0 0 40px rgba(255,95,122,.8)}
+.rvcount.beat{animation:rvbeat 1s ease-out}
+@keyframes rvbeat{0%{opacity:.9;transform:translate(-50%,-50%) scale(1.4)}100%{opacity:0;transform:translate(-50%,-50%) scale(.8)}}
+.rvbanner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.5);opacity:0;pointer-events:none;font-size:64px;font-weight:900;color:#fff;background:linear-gradient(135deg,#ff5fa2,#7b5cff);padding:18px 46px;border-radius:30px;box-shadow:0 20px 60px rgba(0,0,0,.5);transition:.4s cubic-bezier(.3,1.6,.4,1);z-index:5;white-space:nowrap}
+.rvbanner.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.rvbanner.gold{background:linear-gradient(135deg,#ffd23f,#ff9f1c);color:#2a1f4a}
+.rvbanner span{display:inline-block;animation:mCheer .6s infinite}
+.rvw.dark::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.6);pointer-events:none;z-index:2}
+.rvc.spot{position:relative;z-index:3}
+.rvc.spot .rvin{animation:rvshake .18s linear infinite}
+.rvrk{font-size:30px;font-weight:900;background:#fff;color:#13204d;border-radius:99px;padding:2px 16px;animation:rvstamp .5s cubic-bezier(.3,1.8,.4,1)}
+.rvc.r1 .rvrk{background:var(--gold)}.rvc.r2 .rvrk{background:#d9e3f0}.rvc.r3 .rvrk{background:#f0b27a}
+@keyframes rvstamp{0%{transform:scale(3) rotate(-15deg);opacity:0}100%{transform:none;opacity:1}}
+.rvv{font-size:26px;font-weight:900;color:var(--gold);text-align:center}
+.rvtn{font-weight:800;font-size:14px;opacity:.9}
+.rvc.win{z-index:3}.rvc.win .rvf.back{box-shadow:0 0 0 4px var(--gold),0 0 60px rgba(255,210,63,.8)}
+.rvc.win .pchr img{animation:mCheer .7s ease-in-out infinite}
+.rvw.fin .rvsweep{animation-duration:3s}
+.kpad{position:absolute;bottom:14px;width:34%;height:120px;border-radius:26px;display:flex;align-items:center;justify-content:center;font-size:48px;color:#fff;background:rgba(0,0,0,.28);border:3px solid rgba(255,255,255,.45);pointer-events:none;transition:background .08s,transform .08s;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+.kpad.on{background:rgba(255,210,63,.55);transform:scale(.96);border-color:#ffd23f}
+.shint{position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:20;background:rgba(255,255,255,.95);color:#2a1f4a;font-weight:900;font-size:15px;padding:10px 16px;border-radius:99px;box-shadow:0 6px 20px rgba(0,0,0,.4);white-space:nowrap;animation:shintp 1s ease-in-out infinite;pointer-events:auto}
+.shint.bye{opacity:0;transition:.35s}
+@keyframes shintp{50%{transform:translateX(-50%) scale(1.06)}}
+.shkgo{position:absolute;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(10,14,40,.82);color:#fff;font-weight:900;text-align:center;padding:20px}
+.shkgo button{font-size:24px;padding:20px 30px;border-radius:22px;border:0;background:linear-gradient(180deg,#ffe06a,#ffd23f);color:#2a1f4a;font-weight:900;box-shadow:0 6px 0 #a87800}
+.rvc.done .rvin{transform:none!important;transition:none;animation:none!important}
+.rvc.done .rvf.front{display:none}
+.rvc.done .rvf.back{transform:none}
 </style>
 </head><body><div id="app"></div>
 <script>var supabase=(function(e){function t(e,t){var n={};for(var r in e)Object.prototype.hasOwnProperty.call(e,r)&&t.indexOf(r)<0&&(n[r]=e[r]);if(e!=null&&typeof Object.getOwnPropertySymbols==`function`)for(var i=0,r=Object.getOwnPropertySymbols(e);i<r.length;i++)t.indexOf(r[i])<0&&Object.prototype.propertyIsEnumerable.call(e,r[i])&&(n[r[i]]=e[r[i]]);return n}function n(e,t,n,r){function i(e){return e instanceof n?e:new n(function(t){t(e)})}return new(n||=Promise)(function(n,a){function o(e){try{c(r.next(e))}catch(e){a(e)}}function s(e){try{c(r.throw(e))}catch(e){a(e)}}function c(e){e.done?n(e.value):i(e.value).then(o,s)}c((r=r.apply(e,t||[])).next())})}let r=e=>e?(...t)=>e(...t):(...e)=>fetch(...e);var i=class extends Error{constructor(e,t=`FunctionsError`,n){super(e),this.name=t,this.context=n}toJSON(){return{name:this.name,message:this.message,context:this.context}}},a=class extends i{constructor(e){super(`Failed to send a request to the Edge Function`,`FunctionsFetchError`,e)}},o=class extends i{constructor(e){super(`Relay Error invoking the Edge Function`,`FunctionsRelayError`,e)}},s=class extends i{constructor(e){super(`Edge Function returned a non-2xx status code`,`FunctionsHttpError`,e)}},c;(function(e){e.Any=`any`,e.ApNortheast1=`ap-northeast-1`,e.ApNortheast2=`ap-northeast-2`,e.ApSouth1=`ap-south-1`,e.ApSoutheast1=`ap-southeast-1`,e.ApSoutheast2=`ap-southeast-2`,e.CaCentral1=`ca-central-1`,e.EuCentral1=`eu-central-1`,e.EuWest1=`eu-west-1`,e.EuWest2=`eu-west-2`,e.EuWest3=`eu-west-3`,e.SaEast1=`sa-east-1`,e.UsEast1=`us-east-1`,e.UsWest1=`us-west-1`,e.UsWest2=`us-west-2`})(c||={});var l=class{constructor(e,{headers:t={},customFetch:n,region:i=c.Any}={}){this.url=e,this.headers=t,this.region=i,this.fetch=r(n)}setAuth(e){this.headers.Authorization=`Bearer ${e}`}invoke(e){return n(this,arguments,void 0,function*(e,t={}){var n;let r,i,c;try{let{headers:n,method:l,body:u,signal:d,timeout:f}=t,p={},{region:m}=t;m||=this.region;let h=new URL(`${this.url}/${e}`);m&&m!==`any`&&(p[`x-region`]=m,h.searchParams.set(`forceFunctionRegion`,m));let g,ee=!!n&&Object.keys(n).some(e=>e.toLowerCase()===`content-type`);u&&!ee?typeof Blob<`u`&&u instanceof Blob||u instanceof ArrayBuffer?(p[`Content-Type`]=u.type||`application/octet-stream`,g=u):typeof u==`string`?(p[`Content-Type`]=`text/plain`,g=u):typeof FormData<`u`&&u instanceof FormData?g=u:(p[`Content-Type`]=`application/json`,g=JSON.stringify(u)):g=u&&typeof u!=`string`&&!(typeof Blob<`u`&&u instanceof Blob)&&!(u instanceof ArrayBuffer)&&!(typeof FormData<`u`&&u instanceof FormData)?JSON.stringify(u):u;let te=d;f&&(i=new AbortController,r=setTimeout(()=>i.abort(),f),d?(te=i.signal,c=()=>i.abort(),d.addEventListener(`abort`,c)):te=i.signal);let _=yield this.fetch(h.toString(),{method:l||`POST`,headers:Object.assign(Object.assign(Object.assign({},p),this.headers),n),body:g,signal:te}).catch(e=>{throw new a(e)}),ne=_.headers.get(`x-relay-error`);if(ne&&ne===`true`)throw new o(_);if(!_.ok)throw new s(_);let v=(_.headers.get(`Content-Type`)??`text/plain`).split(`;`)[0].trim().toLowerCase(),re;return re=v===`application/json`?yield _.json():v===`application/octet-stream`||v===`application/pdf`?yield _.blob():v===`text/event-stream`?_:v===`multipart/form-data`?yield _.formData():yield _.text(),{data:re,error:null,response:_}}catch(e){return{data:null,error:e,response:e instanceof s||e instanceof o?e.context:void 0}}finally{r&&clearTimeout(r),c&&((n=t.signal)==null||n.removeEventListener(`abort`,c))}})}},u=class extends Error{constructor(e){super(e.message),this.name=`PostgrestError`,this.details=e.details,this.hint=e.hint,this.code=e.code}toJSON(){return{name:this.name,message:this.message,details:this.details,hint:this.hint,code:this.code}}};let d=e=>Math.min(1e3*2**e,3e4),f=[520,503],p=[`GET`,`HEAD`,`OPTIONS`];function m(e){"@babel/helpers - typeof";return m=typeof Symbol==`function`&&typeof Symbol.iterator==`symbol`?function(e){return typeof e}:function(e){return e&&typeof Symbol==`function`&&e.constructor===Symbol&&e!==Symbol.prototype?`symbol`:typeof e},m(e)}function h(e,t){if(m(e)!=`object`||!e)return e;var n=e[Symbol.toPrimitive];if(n!==void 0){var r=n.call(e,t||`default`);if(m(r)!=`object`)return r;throw TypeError(`@@toPrimitive must return a primitive value.`)}return(t===`string`?String:Number)(e)}function g(e){var t=h(e,`string`);return m(t)==`symbol`?t:t+``}function ee(e,t,n){return(t=g(t))in e?Object.defineProperty(e,t,{value:n,enumerable:!0,configurable:!0,writable:!0}):e[t]=n,e}function te(e,t){var n=Object.keys(e);if(Object.getOwnPropertySymbols){var r=Object.getOwnPropertySymbols(e);t&&(r=r.filter(function(t){return Object.getOwnPropertyDescriptor(e,t).enumerable})),n.push.apply(n,r)}return n}function _(e){for(var t=1;t<arguments.length;t++){var n=arguments[t]==null?{}:arguments[t];t%2?te(Object(n),!0).forEach(function(t){ee(e,t,n[t])}):Object.getOwnPropertyDescriptors?Object.defineProperties(e,Object.getOwnPropertyDescriptors(n)):te(Object(n)).forEach(function(t){Object.defineProperty(e,t,Object.getOwnPropertyDescriptor(n,t))})}return e}function ne(e,t){return new Promise(n=>{if(t?.aborted){n();return}let r=setTimeout(()=>{t?.removeEventListener(`abort`,i),n()},e);function i(){clearTimeout(r),n()}t?.addEventListener(`abort`,i)})}function v(e,t,n,r){return!(!r||n>=3||!p.includes(e)||!f.includes(t))}async function re(e,t,n,r){let i=0;for(;;){let a=_({},n.headers);i>0&&(a[`X-Retry-Count`]=String(i));let o;try{o=await e(t,{method:n.method,headers:a,body:n.body,signal:n.signal})}catch(e){if(e?.name===`AbortError`||e?.code===`ABORT_ERR`||e?.name===`TimeoutError`&&n.signal?.aborted||!p.includes(n.method))throw e;if(r&&i<3){let e=d(i);i++,await ne(e,n.signal);continue}throw e}if(v(n.method,o.status,i,r)){let e=o.headers?.get(`Retry-After`)??null,t=e===null?d(i):Math.max(0,parseInt(e,10)||0)*1e3;await o.text(),i++,await ne(t,n.signal);continue}return o}}var ie=class{constructor(e){this.shouldThrowOnError=!1,this.retryEnabled=!0,this.method=e.method,this.url=e.url,this.headers=new Headers(e.headers),this.schema=e.schema,this.body=e.body,this.shouldThrowOnError=e.shouldThrowOnError??!1,this.signal=e.signal,this.isMaybeSingle=e.isMaybeSingle??!1,this.shouldStripNulls=e.shouldStripNulls??!1,this.urlLengthLimit=e.urlLengthLimit??8e3,this.retryEnabled=e.retry??!0,e.fetch?this.fetch=e.fetch:this.fetch=fetch}throwOnError(){return this.shouldThrowOnError=!0,this}stripNulls(){if(this.headers.get(`Accept`)===`text/csv`)throw Error(`stripNulls() cannot be used with csv()`);return this.shouldStripNulls=!0,this}setHeader(e,t){return this.headers=new Headers(this.headers),this.headers.set(e,t),this}retry(e){return this.retryEnabled=e,this}then(e,t){var n=this;if(this.schema===void 0||([`GET`,`HEAD`].includes(this.method)?this.headers.set(`Accept-Profile`,this.schema):this.headers.set(`Content-Profile`,this.schema)),this.method!==`GET`&&this.method!==`HEAD`&&this.headers.set(`Content-Type`,`application/json`),this.shouldStripNulls){let e=this.headers.get(`Accept`);e===`application/vnd.pgrst.object+json`?this.headers.set(`Accept`,`application/vnd.pgrst.object+json;nulls=stripped`):(!e||e===`application/json`)&&this.headers.set(`Accept`,`application/vnd.pgrst.array+json;nulls=stripped`)}let r=this.fetch,i=(async()=>{let e={};n.headers.forEach((t,n)=>{e[n]=t});let t=await re(r,n.url.toString(),{method:n.method,headers:e,body:JSON.stringify(n.body,(e,t)=>typeof t==`bigint`?t.toString():t),signal:n.signal},n.retryEnabled);return await n.processResponse(t)})();return this.shouldThrowOnError||(i=i.catch(e=>{let t=``,n=``,r=``,i=e?.cause;if(i){let n=i?.message??``,r=i?.code??``;t=`${e?.name??`FetchError`}: ${e?.message}`,t+=`\n\nCaused by: ${i?.name??`Error`}: ${n}`,r&&(t+=` (${r})`),i?.stack&&(t+=`\n${i.stack}`)}else t=e?.stack??``;let a=this.url.toString().length;return e?.name===`AbortError`||e?.code===`ABORT_ERR`?(r=``,n=`Request was aborted (timeout or manual cancellation)`,a>this.urlLengthLimit&&(n+=`. Note: Your request URL is ${a} characters, which may exceed server limits. If selecting many fields, consider using views. If filtering with large arrays (e.g., .in('id', [many IDs])), consider using an RPC function to pass values server-side.`)):(i?.name===`HeadersOverflowError`||i?.code===`UND_ERR_HEADERS_OVERFLOW`)&&(r=``,n=`HTTP headers exceeded server limits (typically 16KB)`,a>this.urlLengthLimit&&(n+=`. Your request URL is ${a} characters. If selecting many fields, consider using views. If filtering with large arrays (e.g., .in('id', [200+ IDs])), consider using an RPC function instead.`)),{success:!1,error:{message:`${e?.name??`FetchError`}: ${e?.message}`,details:t,hint:n,code:r},data:null,count:null,status:0,statusText:``}})),i.then(e,t)}async processResponse(e){var t=this;let n=null,r=null,i=null,a=e.status,o=e.statusText;if(e.ok){if(t.method!==`HEAD`){let i=await e.text();if(i!==``)if(t.headers.get(`Accept`)===`text/csv`)r=i;else if(t.headers.get(`Accept`)&&t.headers.get(`Accept`)?.includes(`application/vnd.pgrst.plan+text`))r=i;else try{r=JSON.parse(i)}catch{if(n={message:i},r=null,t.shouldThrowOnError)throw new u({message:i,details:``,hint:``,code:``})}}let s=t.headers.get(`Prefer`)?.match(/count=(exact|planned|estimated)/),c=e.headers.get(`content-range`)?.split(`/`);if(s&&c&&c.length>1&&(i=parseInt(c[1])),t.isMaybeSingle&&Array.isArray(r))if(r.length>1){if(n={code:`PGRST116`,details:`Results contain ${r.length} rows, application/vnd.pgrst.object+json requires 1 row`,hint:null,message:`JSON object requested, multiple (or no) rows returned`},r=null,i=null,a=406,o=`Not Acceptable`,t.shouldThrowOnError)throw new u(_(_({},n),{},{hint:n.hint??``}))}else r=r.length===1?r[0]:null}else{let i=await e.text();try{n=JSON.parse(i),Array.isArray(n)&&e.status===404&&(r=[],n=null,a=200,o=`OK`)}catch{e.status===404&&i===``?(a=204,o=`No Content`):n={message:i}}if(n&&t.shouldThrowOnError)throw new u(n)}return{success:n===null,error:n,data:r,count:i,status:a,statusText:o}}returns(){return this}overrideTypes(){return this}},ae=class extends ie{throwOnError(){return super.throwOnError()}select(e){let t=!1,n=(e??`*`).split(``).map(e=>/\s/.test(e)&&!t?``:(e===`"`&&(t=!t),e)).join(``);return this.url.searchParams.set(`select`,n),this.headers.append(`Prefer`,`return=representation`),this}order(e,{ascending:t=!0,nullsFirst:n,foreignTable:r,referencedTable:i=r}={}){let a=i?`${i}.order`:`order`,o=this.url.searchParams.get(a);return this.url.searchParams.set(a,`${o?`${o},`:``}${e}.${t?`asc`:`desc`}${n===void 0?``:n?`.nullsfirst`:`.nullslast`}`),this}limit(e,{foreignTable:t,referencedTable:n=t}={}){let r=n===void 0?`limit`:`${n}.limit`;return this.url.searchParams.set(r,`${e}`),this}range(e,t,{foreignTable:n,referencedTable:r=n}={}){let i=r===void 0?`offset`:`${r}.offset`,a=r===void 0?`limit`:`${r}.limit`;return this.url.searchParams.set(i,`${e}`),this.url.searchParams.set(a,`${t-e+1}`),this}abortSignal(e){return this.signal=e,this}single(){return this.headers.set(`Accept`,`application/vnd.pgrst.object+json`),this}maybeSingle(){return this.isMaybeSingle=!0,this}csv(){return this.headers.set(`Accept`,`text/csv`),this}geojson(){return this.headers.set(`Accept`,`application/geo+json`),this}explain({analyze:e=!1,verbose:t=!1,settings:n=!1,buffers:r=!1,wal:i=!1,format:a=`text`}={}){let o=[e?`analyze`:null,t?`verbose`:null,n?`settings`:null,r?`buffers`:null,i?`wal`:null].filter(Boolean).join(`|`),s=this.headers.get(`Accept`)??`application/json`;return this.headers.set(`Accept`,`application/vnd.pgrst.plan+${a}; for="${s}"; options=${o};`),this}rollback(){return this.headers.append(`Prefer`,`tx=rollback`),this}returns(){return this}maxAffected(e){return this.headers.append(`Prefer`,`handling=strict`),this.headers.append(`Prefer`,`max-affected=${e}`),this}};let oe=RegExp(`[,()]`);var se=class extends ae{throwOnError(){return super.throwOnError()}eq(e,t){return this.url.searchParams.append(e,`eq.${t}`),this}neq(e,t){return this.url.searchParams.append(e,`neq.${t}`),this}gt(e,t){return this.url.searchParams.append(e,`gt.${t}`),this}gte(e,t){return this.url.searchParams.append(e,`gte.${t}`),this}lt(e,t){return this.url.searchParams.append(e,`lt.${t}`),this}lte(e,t){return this.url.searchParams.append(e,`lte.${t}`),this}like(e,t){return this.url.searchParams.append(e,`like.${t}`),this}likeAllOf(e,t){return this.url.searchParams.append(e,`like(all).{${t.join(`,`)}}`),this}likeAnyOf(e,t){return this.url.searchParams.append(e,`like(any).{${t.join(`,`)}}`),this}ilike(e,t){return this.url.searchParams.append(e,`ilike.${t}`),this}ilikeAllOf(e,t){return this.url.searchParams.append(e,`ilike(all).{${t.join(`,`)}}`),this}ilikeAnyOf(e,t){return this.url.searchParams.append(e,`ilike(any).{${t.join(`,`)}}`),this}regexMatch(e,t){return this.url.searchParams.append(e,`match.${t}`),this}regexIMatch(e,t){return this.url.searchParams.append(e,`imatch.${t}`),this}is(e,t){return this.url.searchParams.append(e,`is.${t}`),this}isDistinct(e,t){return this.url.searchParams.append(e,`isdistinct.${t}`),this}in(e,t){let n=Array.from(new Set(t)).map(e=>typeof e==`string`&&oe.test(e)?`"${e}"`:`${e}`).join(`,`);return this.url.searchParams.append(e,`in.(${n})`),this}notIn(e,t){let n=Array.from(new Set(t)).map(e=>typeof e==`string`&&oe.test(e)?`"${e}"`:`${e}`).join(`,`);return this.url.searchParams.append(e,`not.in.(${n})`),this}contains(e,t){return typeof t==`string`?this.url.searchParams.append(e,`cs.${t}`):Array.isArray(t)?this.url.searchParams.append(e,`cs.{${t.join(`,`)}}`):this.url.searchParams.append(e,`cs.${JSON.stringify(t)}`),this}containedBy(e,t){return typeof t==`string`?this.url.searchParams.append(e,`cd.${t}`):Array.isArray(t)?this.url.searchParams.append(e,`cd.{${t.join(`,`)}}`):this.url.searchParams.append(e,`cd.${JSON.stringify(t)}`),this}rangeGt(e,t){return this.url.searchParams.append(e,`sr.${t}`),this}rangeGte(e,t){return this.url.searchParams.append(e,`nxl.${t}`),this}rangeLt(e,t){return this.url.searchParams.append(e,`sl.${t}`),this}rangeLte(e,t){return this.url.searchParams.append(e,`nxr.${t}`),this}rangeAdjacent(e,t){return this.url.searchParams.append(e,`adj.${t}`),this}overlaps(e,t){return typeof t==`string`?this.url.searchParams.append(e,`ov.${t}`):this.url.searchParams.append(e,`ov.{${t.join(`,`)}}`),this}textSearch(e,t,{config:n,type:r}={}){let i=``;r===`plain`?i=`pl`:r===`phrase`?i=`ph`:r===`websearch`&&(i=`w`);let a=n===void 0?``:`(${n})`;return this.url.searchParams.append(e,`${i}fts${a}.${t}`),this}match(e){return Object.entries(e).filter(([e,t])=>t!==void 0).forEach(([e,t])=>{this.url.searchParams.append(e,`eq.${t}`)}),this}not(e,t,n){return this.url.searchParams.append(e,`not.${t}.${n}`),this}or(e,{foreignTable:t,referencedTable:n=t}={}){let r=n?`${n}.or`:`or`;return this.url.searchParams.append(r,`(${e})`),this}filter(e,t,n){return this.url.searchParams.append(e,`${t}.${n}`),this}},ce=class{constructor(e,{headers:t={},schema:n,fetch:r,urlLengthLimit:i=8e3,retry:a}){this.url=e,this.headers=new Headers(t),this.schema=n,this.fetch=r,this.urlLengthLimit=i,this.retry=a}cloneRequestState(){return{url:new URL(this.url.toString()),headers:new Headers(this.headers)}}select(e,t){let{head:n=!1,count:r}=t??{},i=n?`HEAD`:`GET`,a=!1,o=(e??`*`).split(``).map(e=>/\s/.test(e)&&!a?``:(e===`"`&&(a=!a),e)).join(``),{url:s,headers:c}=this.cloneRequestState();return s.searchParams.set(`select`,o),r&&c.append(`Prefer`,`count=${r}`),new se({method:i,url:s,headers:c,schema:this.schema,fetch:this.fetch,urlLengthLimit:this.urlLengthLimit,retry:this.retry})}insert(e,{count:t,defaultToNull:n=!0}={}){let{url:r,headers:i}=this.cloneRequestState();if(t&&i.append(`Prefer`,`count=${t}`),n||i.append(`Prefer`,`missing=default`),Array.isArray(e)){let t=e.reduce((e,t)=>e.concat(Object.keys(t)),[]);if(t.length>0){let e=[...new Set(t)].map(e=>`"${e}"`);r.searchParams.set(`columns`,e.join(`,`))}}return new se({method:`POST`,url:r,headers:i,schema:this.schema,body:e,fetch:this.fetch??fetch,urlLengthLimit:this.urlLengthLimit,retry:this.retry})}upsert(e,{onConflict:t,ignoreDuplicates:n=!1,count:r,defaultToNull:i=!0}={}){let{url:a,headers:o}=this.cloneRequestState();if(o.append(`Prefer`,`resolution=${n?`ignore`:`merge`}-duplicates`),t!==void 0&&a.searchParams.set(`on_conflict`,t),r&&o.append(`Prefer`,`count=${r}`),i||o.append(`Prefer`,`missing=default`),Array.isArray(e)){let t=e.reduce((e,t)=>e.concat(Object.keys(t)),[]);if(t.length>0){let e=[...new Set(t)].map(e=>`"${e}"`);a.searchParams.set(`columns`,e.join(`,`))}}return new se({method:`POST`,url:a,headers:o,schema:this.schema,body:e,fetch:this.fetch??fetch,urlLengthLimit:this.urlLengthLimit,retry:this.retry})}update(e,{count:t}={}){let{url:n,headers:r}=this.cloneRequestState();return t&&r.append(`Prefer`,`count=${t}`),new se({method:`PATCH`,url:n,headers:r,schema:this.schema,body:e,fetch:this.fetch??fetch,urlLengthLimit:this.urlLengthLimit,retry:this.retry})}delete({count:e}={}){let{url:t,headers:n}=this.cloneRequestState();return e&&n.append(`Prefer`,`count=${e}`),new se({method:`DELETE`,url:t,headers:n,schema:this.schema,fetch:this.fetch??fetch,urlLengthLimit:this.urlLengthLimit,retry:this.retry})}};function le(e,t){try{let t=JSON.parse(e);if(t&&typeof t==`object`&&!Array.isArray(t))return new u({message:String(t.message??e),details:t.details??``,hint:t.hint??``,code:t.code??``})}catch{}return new u({message:e||t,details:``,hint:``,code:``})}function ue(e,t,n){let r=e;return{success:!1,error:new u({message:`${r?.name??`FetchError`}: ${r?.message}`,details:``,hint:``,code:``}),data:null,count:null,status:t,statusText:n}}function de(e,t){return t===void 0||t<=0?e:(n,r)=>{let i=new AbortController,a=setTimeout(()=>i.abort(),t),o=r?.signal;if(o){if(o.aborted)return clearTimeout(a),e(n,r);let t=()=>{clearTimeout(a),i.abort()};return o.addEventListener(`abort`,t,{once:!0}),e(n,_(_({},r),{},{signal:i.signal})).finally(()=>{clearTimeout(a),o.removeEventListener(`abort`,t)})}return e(n,_(_({},r),{},{signal:i.signal})).finally(()=>clearTimeout(a))}}var fe=class e{constructor(e,{headers:t={},schema:n,fetch:r,timeout:i,urlLengthLimit:a=8e3,retry:o,wrapFetch:s}={}){this.url=e,this.headers=new Headers(t),this.schemaName=n,this.urlLengthLimit=a,this.timeout=i,this.wrapFetch=s,this.baseFetch=r??globalThis.fetch,this.fetch=this.baseFetch?this.decorateFetch(this.baseFetch):void 0,this.retry=o}decorateFetch(e){return de(this.wrapFetch?this.wrapFetch(e):e,this.timeout)}from(e,t){if(!e||typeof e!=`string`||e.trim()===``)throw Error(`Invalid relation name: relation must be a non-empty string.`);return new ce(new URL(`${this.url}/${e}`),{headers:new Headers(this.headers),schema:this.schemaName,fetch:t?.fetch?this.decorateFetch(t.fetch):this.fetch,urlLengthLimit:t?.urlLengthLimit??this.urlLengthLimit,retry:t?.retry??this.retry})}schema(t){return new e(this.url,{headers:this.headers,schema:t,fetch:this.baseFetch,timeout:this.timeout,wrapFetch:this.wrapFetch,urlLengthLimit:this.urlLengthLimit,retry:this.retry})}async getOpenApiSpec(){var e=this;let t=new Headers(e.headers);t.set(`Accept`,`application/openapi+json`),e.schemaName&&t.set(`Accept-Profile`,e.schemaName);let n={};t.forEach((e,t)=>{n[t]=e});let r=e.fetch??globalThis.fetch,i;try{i=await re(r,`${e.url}/`,{method:`GET`,headers:n},e.retry??!0)}catch(e){return ue(e,0,``)}let a;try{a=await i.text()}catch(e){return ue(e,i.status,i.statusText)}if(i.ok)try{return{success:!0,error:null,data:JSON.parse(a),count:null,status:i.status,statusText:i.statusText}}catch{}return{success:!1,error:le(a,i.statusText),data:null,count:null,status:i.status,statusText:i.statusText}}rpc(e,t={},{head:n=!1,get:r=!1,count:i}={}){let a,o=new URL(`${this.url}/rpc/${e}`),s,c=e=>typeof e==`object`&&!!e&&(!Array.isArray(e)||e.some(c)),l=n&&Object.values(t).some(c);l?(a=`POST`,s=t):n||r?(a=n?`HEAD`:`GET`,Object.entries(t).filter(([e,t])=>t!==void 0).map(([e,t])=>[e,Array.isArray(t)?`{${t.join(`,`)}}`:`${t}`]).forEach(([e,t])=>{o.searchParams.append(e,t)})):(a=`POST`,s=t);let u=new Headers(this.headers);return l?u.set(`Prefer`,i?`count=${i},return=minimal`:`return=minimal`):i&&u.set(`Prefer`,`count=${i}`),new se({method:a,url:o,headers:u,schema:this.schemaName,body:s,fetch:this.fetch??fetch,urlLengthLimit:this.urlLengthLimit,retry:this.retry})}},pe=class{constructor(){}static detectEnvironment(){if(typeof WebSocket<`u`)return{type:`native`,wsConstructor:WebSocket};let e=globalThis;if(typeof globalThis<`u`&&e.WebSocket!==void 0)return{type:`native`,wsConstructor:e.WebSocket};let t=typeof global<`u`?global:void 0;if(t&&t.WebSocket!==void 0)return{type:`native`,wsConstructor:t.WebSocket};if(typeof globalThis<`u`&&e.WebSocketPair!==void 0&&globalThis.WebSocket===void 0)return{type:`cloudflare`,error:`Cloudflare Workers detected. WebSocket clients are not supported in Cloudflare Workers.`,workaround:`Use Cloudflare Workers WebSocket API for server-side WebSocket handling, or deploy to a different runtime.`};if(typeof globalThis<`u`&&e.EdgeRuntime||typeof navigator<`u`&&navigator.userAgent?.includes(`Vercel-Edge`))return{type:`unsupported`,error:`Edge runtime detected (Vercel Edge/Netlify Edge). WebSockets are not supported in edge functions.`,workaround:`Use serverless functions or a different deployment target for WebSocket functionality.`};let n=globalThis.process;if(n){let e=n.versions;if(e&&e.node)return{type:`unsupported`,error:`Node.js detected but native WebSocket not found.`,workaround:`Ensure you are running Node.js 22+ or provide a WebSocket implementation via the transport option.`}}return{type:`unsupported`,error:`Unknown JavaScript runtime without WebSocket support.`,workaround:`Ensure you're running in a supported environment (browser, Node.js, Deno) or provide a custom WebSocket implementation.`}}static getWebSocketConstructor(){let e=this.detectEnvironment();if(e.wsConstructor)return e.wsConstructor;let t=e.error||`WebSocket not supported in this environment.`;throw e.workaround&&(t+=`\n\nSuggested solution: ${e.workaround}`),Error(t)}static isWebSocketSupported(){try{return this.detectEnvironment().type===`native`}catch{return!1}}};let me=`1.0.0`,y={closed:`closed`,errored:`errored`,joined:`joined`,joining:`joining`,leaving:`leaving`},he={close:`phx_close`,error:`phx_error`,join:`phx_join`,reply:`phx_reply`,leave:`phx_leave`,access_token:`access_token`},ge={connecting:`connecting`,open:`open`,closing:`closing`,closed:`closed`};var _e=class e{constructor(t){this.HEADER_LENGTH=1,this.USER_BROADCAST_PUSH_META_LENGTH=6,this.KINDS={userBroadcastPush:3,userBroadcast:4},this.BINARY_ENCODING=0,this.JSON_ENCODING=1,this.BROADCAST_EVENT=`broadcast`,this.allowedMetadataKeys=e.DEFAULT_METADATA_KEYS,this.allowedMetadataKeys=t??e.DEFAULT_METADATA_KEYS}encode(e,t){if(e.event===this.BROADCAST_EVENT&&!(e.payload instanceof ArrayBuffer)&&typeof e.payload.event==`string`)return t(this._binaryEncodeUserBroadcastPush(e));let n=[e.join_ref,e.ref,e.topic,e.event,e.payload];return t(JSON.stringify(n))}_binaryEncodeUserBroadcastPush(e){return this._isArrayBuffer(e.payload?.payload)?this._encodeBinaryUserBroadcastPush(e):this._encodeJsonUserBroadcastPush(e)}_encodeBinaryUserBroadcastPush(e){let t=e.payload?.payload??new ArrayBuffer(0);return this._encodeUserBroadcastPush(e,this.BINARY_ENCODING,t)}_encodeJsonUserBroadcastPush(e){let t=e.payload?.payload??{},n=new TextEncoder().encode(JSON.stringify(t)).buffer;return this._encodeUserBroadcastPush(e,this.JSON_ENCODING,n)}_encodeUserBroadcastPush(e,t,n){let r=new TextEncoder,i=r.encode(e.topic),a=r.encode(e.ref??``),o=r.encode(e.join_ref??``),s=r.encode(e.payload.event),c=this.allowedMetadataKeys?this._pick(e.payload,this.allowedMetadataKeys):{},l=r.encode(Object.keys(c).length===0?``:JSON.stringify(c));if(o.length>255)throw Error(`joinRef length ${o.length} exceeds maximum of 255`);if(a.length>255)throw Error(`ref length ${a.length} exceeds maximum of 255`);if(i.length>255)throw Error(`topic length ${i.length} exceeds maximum of 255`);if(s.length>255)throw Error(`userEvent length ${s.length} exceeds maximum of 255`);if(l.length>255)throw Error(`metadata length ${l.length} exceeds maximum of 255`);let u=this.USER_BROADCAST_PUSH_META_LENGTH+o.length+a.length+i.length+s.length+l.length,d=new ArrayBuffer(this.HEADER_LENGTH+u),f=new DataView(d),p=new Uint8Array(d),m=0;f.setUint8(m++,this.KINDS.userBroadcastPush),f.setUint8(m++,o.length),f.setUint8(m++,a.length),f.setUint8(m++,i.length),f.setUint8(m++,s.length),f.setUint8(m++,l.length),f.setUint8(m++,t),p.set(o,m),m+=o.length,p.set(a,m),m+=a.length,p.set(i,m),m+=i.length,p.set(s,m),m+=s.length,p.set(l,m),m+=l.length;var h=new Uint8Array(d.byteLength+n.byteLength);return h.set(new Uint8Array(d),0),h.set(new Uint8Array(n),d.byteLength),h.buffer}decode(e,t){if(this._isArrayBuffer(e))return t(this._binaryDecode(e));if(typeof e==`string`){let[n,r,i,a,o]=JSON.parse(e);return t({join_ref:n,ref:r,topic:i,event:a,payload:o})}return t({})}_binaryDecode(e){let t=new DataView(e),n=t.getUint8(0),r=new TextDecoder;switch(n){case this.KINDS.userBroadcast:return this._decodeUserBroadcast(e,t,r)}}_decodeUserBroadcast(e,t,n){let r=t.getUint8(1),i=t.getUint8(2),a=t.getUint8(3),o=t.getUint8(4),s=this.HEADER_LENGTH+4,c=n.decode(e.slice(s,s+r));s+=r;let l=n.decode(e.slice(s,s+i));s+=i;let u=n.decode(e.slice(s,s+a));s+=a;let d=e.slice(s,e.byteLength),f=o===this.JSON_ENCODING?JSON.parse(n.decode(d)):d,p={type:this.BROADCAST_EVENT,event:l,payload:f};return a>0&&(p.meta=JSON.parse(u)),{join_ref:null,ref:null,topic:c,event:this.BROADCAST_EVENT,payload:p}}_isArrayBuffer(e){return e instanceof ArrayBuffer||e?.constructor?.name===`ArrayBuffer`}_pick(e,t){return!e||typeof e!=`object`?{}:Object.fromEntries(Object.entries(e).filter(([e])=>t.includes(e)))}};_e.DEFAULT_METADATA_KEYS=[`persist`];var ve=_e,b;(function(e){e.abstime=`abstime`,e.bool=`bool`,e.date=`date`,e.daterange=`daterange`,e.float4=`float4`,e.float8=`float8`,e.int2=`int2`,e.int4=`int4`,e.int4range=`int4range`,e.int8=`int8`,e.int8range=`int8range`,e.json=`json`,e.jsonb=`jsonb`,e.money=`money`,e.numeric=`numeric`,e.oid=`oid`,e.reltime=`reltime`,e.text=`text`,e.time=`time`,e.timestamp=`timestamp`,e.timestamptz=`timestamptz`,e.timetz=`timetz`,e.tsrange=`tsrange`,e.tstzrange=`tstzrange`})(b||={});let ye=(e,t,n={})=>{let r=n.skipTypes??[];return t?Object.keys(t).reduce((n,i)=>(n[i]=be(i,e,t,r),n),{}):{}},be=(e,t,n,r)=>{let i=t.find(t=>t.name===e)?.type,a=n[e];return i&&!r.includes(i)?xe(i,a):Se(a)},xe=(e,t)=>{if(e.charAt(0)===`_`)return Ee(t,e.slice(1,e.length));switch(e){case b.bool:return Ce(t);case b.float4:case b.float8:case b.int2:case b.int4:case b.int8:case b.numeric:case b.oid:return we(t);case b.json:case b.jsonb:return Te(t);case b.timestamp:return De(t);case b.abstime:case b.date:case b.daterange:case b.int4range:case b.int8range:case b.money:case b.reltime:case b.text:case b.time:case b.timestamptz:case b.timetz:case b.tsrange:case b.tstzrange:return Se(t);default:return Se(t)}},Se=e=>e,Ce=e=>{switch(e){case`t`:return!0;case`f`:return!1;default:return e}},we=e=>{if(typeof e==`string`){let t=parseFloat(e);if(!Number.isNaN(t))return t}return e},Te=e=>{if(typeof e==`string`)try{return JSON.parse(e)}catch{return e}return e},Ee=(e,t)=>{if(typeof e!=`string`)return e;let n=e.length-1,r=e[n];if(e[0]===`{`&&r===`}`){let r,i=e.slice(1,n);try{r=JSON.parse(`[`+i+`]`)}catch{r=i?i.split(`,`):[]}return r.map(e=>xe(t,e))}return e},De=e=>typeof e==`string`?e.replace(` `,`T`):e,Oe=e=>{let t=new URL(e);return t.protocol=t.protocol.replace(/^ws/i,`http`),t.pathname=t.pathname.replace(/\/+$/,``).replace(/\/socket\/websocket$/i,``).replace(/\/socket$/i,``).replace(/\/websocket$/i,``),t.pathname===``||t.pathname===`/`?t.pathname=`/api/broadcast`:t.pathname+=`/api/broadcast`,t.href};var ke=e=>typeof e==`function`?e:function(){return e},Ae=typeof self<`u`?self:null,x=typeof window<`u`?window:null,S=Ae||x||globalThis,je=`2.0.0`,Me=1e4,Ne=1e3,Pe=100,C={connecting:0,open:1,closing:2,closed:3},w={closed:`closed`,errored:`errored`,joined:`joined`,joining:`joining`,leaving:`leaving`},T={close:`phx_close`,error:`phx_error`,join:`phx_join`,reply:`phx_reply`,leave:`phx_leave`},Fe={longpoll:`longpoll`,websocket:`websocket`},Ie={complete:4},Le=`base64url.bearer.phx.`,Re=class{constructor(e,t,n,r){this.channel=e,this.event=t,this.payload=n||function(){return{}},this.receivedResp=null,this.timeout=r,this.timeoutTimer=null,this.recHooks=[],this.sent=!1,this.ref=void 0}resend(e){this.timeout=e,this.reset(),this.send()}send(){this.hasReceived(`timeout`)||(this.startTimeout(),this.sent=!0,this.channel.socket.push({topic:this.channel.topic,event:this.event,payload:this.payload(),ref:this.ref,join_ref:this.channel.joinRef()}))}receive(e,t){return this.hasReceived(e)&&t(this.receivedResp.response),this.recHooks.push({status:e,callback:t}),this}reset(){this.cancelRefEvent(),this.ref=null,this.refEvent=null,this.receivedResp=null,this.sent=!1}destroy(){this.cancelRefEvent(),this.cancelTimeout()}matchReceive({status:e,response:t,_ref:n}){this.recHooks.filter(t=>t.status===e).forEach(e=>e.callback(t))}cancelRefEvent(){this.refEvent&&this.channel.off(this.refEvent)}cancelTimeout(){clearTimeout(this.timeoutTimer),this.timeoutTimer=null}startTimeout(){this.timeoutTimer&&this.cancelTimeout(),this.ref=this.channel.socket.makeRef(),this.refEvent=this.channel.replyEventName(this.ref),this.channel.on(this.refEvent,e=>{this.cancelRefEvent(),this.cancelTimeout(),this.receivedResp=e,this.matchReceive(e)}),this.timeoutTimer=setTimeout(()=>{this.trigger(`timeout`,{})},this.timeout)}hasReceived(e){return this.receivedResp&&this.receivedResp.status===e}trigger(e,t){this.channel.trigger(this.refEvent,{status:e,response:t})}},ze=class{constructor(e,t){this.callback=e,this.timerCalc=t,this.timer=void 0,this.tries=0}reset(){this.tries=0,clearTimeout(this.timer)}scheduleTimeout(){clearTimeout(this.timer),this.timer=setTimeout(()=>{this.tries+=1,this.callback()},this.timerCalc(this.tries+1))}},Be=class{constructor(e,t,n){this.state=w.closed,this.topic=e,this.params=ke(t||{}),this.socket=n,this.bindings=[],this.bindingRef=0,this.timeout=this.socket.timeout,this.joinedOnce=!1,this.joinPush=new Re(this,T.join,this.params,this.timeout),this.pushBuffer=[],this.stateChangeRefs=[],this.rejoinTimer=new ze(()=>{this.socket.isConnected()&&this.rejoin()},this.socket.rejoinAfterMs),this.stateChangeRefs.push(this.socket.onError(()=>this.rejoinTimer.reset())),this.stateChangeRefs.push(this.socket.onOpen(()=>{this.rejoinTimer.reset(),this.isErrored()&&this.rejoin()})),this.joinPush.receive(`ok`,()=>{this.state=w.joined,this.rejoinTimer.reset(),this.pushBuffer.forEach(e=>e.send()),this.pushBuffer=[]}),this.joinPush.receive(`error`,e=>{this.state=w.errored,this.socket.hasLogger()&&this.socket.log(`channel`,`error ${this.topic}`,e),this.socket.isConnected()&&this.rejoinTimer.scheduleTimeout()}),this.onClose(()=>{this.rejoinTimer.reset(),this.socket.hasLogger()&&this.socket.log(`channel`,`close ${this.topic}`),this.state=w.closed,this.socket.remove(this)}),this.onError(e=>{this.socket.hasLogger()&&this.socket.log(`channel`,`error ${this.topic}`,e),this.isJoining()&&this.joinPush.reset(),this.state=w.errored,this.socket.isConnected()&&this.rejoinTimer.scheduleTimeout()}),this.joinPush.receive(`timeout`,()=>{this.socket.hasLogger()&&this.socket.log(`channel`,`timeout ${this.topic}`,this.joinPush.timeout),new Re(this,T.leave,ke({}),this.timeout).send(),this.state=w.errored,this.joinPush.reset(),this.socket.isConnected()&&this.rejoinTimer.scheduleTimeout()}),this.on(T.reply,(e,t)=>{this.trigger(this.replyEventName(t),e)})}join(e=this.timeout){if(this.joinedOnce)throw Error(`tried to join multiple times. 'join' can only be called a single time per channel instance`);return this.timeout=e,this.joinedOnce=!0,this.rejoin(),this.joinPush}teardown(){this.pushBuffer.forEach(e=>e.destroy()),this.pushBuffer=[],this.rejoinTimer.reset(),this.joinPush.destroy(),this.state=w.closed,this.bindings=[]}onClose(e){this.on(T.close,e)}onError(e){return this.on(T.error,t=>e(t))}on(e,t){let n=this.bindingRef++;return this.bindings.push({event:e,ref:n,callback:t}),n}off(e,t){this.bindings=this.bindings.filter(n=>!(n.event===e&&(t===void 0||t===n.ref)))}canPush(){return this.socket.isConnected()&&this.isJoined()}push(e,t,n=this.timeout){if(t||={},!this.joinedOnce)throw Error(`tried to push '${e}' to '${this.topic}' before joining. Use channel.join() before pushing events`);let r=new Re(this,e,function(){return t},n);return this.canPush()?r.send():(r.startTimeout(),this.pushBuffer.push(r)),r}leave(e=this.timeout){this.rejoinTimer.reset(),this.joinPush.cancelTimeout(),this.state=w.leaving;let t=()=>{this.socket.hasLogger()&&this.socket.log(`channel`,`leave ${this.topic}`),this.trigger(T.close,`leave`)},n=new Re(this,T.leave,ke({}),e);return n.receive(`ok`,()=>t()).receive(`timeout`,()=>t()),n.send(),this.canPush()||n.trigger(`ok`,{}),n}onMessage(e,t,n){return t}filterBindings(e,t,n){return!0}isMember(e,t,n,r){return this.topic===e?r&&r!==this.joinRef()?(this.socket.hasLogger()&&this.socket.log(`channel`,`dropping outdated message`,{topic:e,event:t,payload:n,joinRef:r}),!1):!0:!1}joinRef(){return this.joinPush.ref}rejoin(e=this.timeout){this.isLeaving()||(this.socket.leaveOpenTopic(this.topic),this.state=w.joining,this.joinPush.resend(e))}trigger(e,t,n,r){let i=this.onMessage(e,t,n,r);if(t&&!i)throw Error(`channel onMessage callbacks must return the payload, modified or unmodified`);let a=this.bindings.filter(r=>r.event===e&&this.filterBindings(r,t,n));for(let e=0;e<a.length;e++)a[e].callback(i,n,r||this.joinRef())}replyEventName(e){return`chan_reply_${e}`}isClosed(){return this.state===w.closed}isErrored(){return this.state===w.errored}isJoined(){return this.state===w.joined}isJoining(){return this.state===w.joining}isLeaving(){return this.state===w.leaving}},Ve=class{static request(e,t,n,r,i,a,o){if(S.XDomainRequest){let n=new S.XDomainRequest;return this.xdomainRequest(n,e,t,r,i,a,o)}else if(S.XMLHttpRequest){let s=new S.XMLHttpRequest;return this.xhrRequest(s,e,t,n,r,i,a,o)}else if(S.fetch&&S.AbortController)return this.fetchRequest(e,t,n,r,i,a,o);else throw Error(`No suitable XMLHttpRequest implementation found`)}static fetchRequest(e,t,n,r,i,a,o){let s={method:e,headers:n,body:r},c=null;return i&&(c=new AbortController,setTimeout(()=>c.abort(),i),s.signal=c.signal),S.fetch(t,s).then(e=>e.text()).then(e=>this.parseJSON(e)).then(e=>o&&o(e)).catch(e=>{e.name===`AbortError`&&a?a():o&&o(null)}),c}static xdomainRequest(e,t,n,r,i,a,o){return e.timeout=i,e.open(t,n),e.onload=()=>{let t=this.parseJSON(e.responseText);o&&o(t)},a&&(e.ontimeout=a),e.onprogress=()=>{},e.send(r),e}static xhrRequest(e,t,n,r,i,a,o,s){e.open(t,n,!0),e.timeout=a;for(let[t,n]of Object.entries(r))e.setRequestHeader(t,n);return e.onerror=()=>s&&s(null),e.onreadystatechange=()=>{e.readyState===Ie.complete&&s&&s(this.parseJSON(e.responseText))},o&&(e.ontimeout=o),e.send(i),e}static parseJSON(e){if(!e||e===``)return null;try{return JSON.parse(e)}catch{return console&&console.log(`failed to parse JSON response`,e),null}}static serialize(e,t){let n=[];for(var r in e){if(!Object.prototype.hasOwnProperty.call(e,r))continue;let i=t?`${t}[${r}]`:r,a=e[r];typeof a==`object`?n.push(this.serialize(a,i)):n.push(encodeURIComponent(i)+`=`+encodeURIComponent(a))}return n.join(`&`)}static appendParams(e,t){return Object.keys(t).length===0?e:`${e}${e.match(/\?/)?`&`:`?`}${this.serialize(t)}`}},He=e=>{let t=``,n=new Uint8Array(e),r=n.byteLength;for(let e=0;e<r;e++)t+=String.fromCharCode(n[e]);return btoa(t)},Ue=class{constructor(e,t){t&&t.length===2&&t[1].startsWith(Le)&&(this.authToken=atob(t[1].slice(Le.length))),this.endPoint=null,this.token=null,this.skipHeartbeat=!0,this.reqs=new Set,this.awaitingBatchAck=!1,this.currentBatch=null,this.currentBatchTimer=null,this.batchBuffer=[],this.onopen=function(){},this.onerror=function(){},this.onmessage=function(){},this.onclose=function(){},this.pollEndpoint=this.normalizeEndpoint(e),this.readyState=C.connecting,setTimeout(()=>this.poll(),0)}normalizeEndpoint(e){return e.replace(`ws://`,`http://`).replace(`wss://`,`https://`).replace(RegExp(`(.*)/`+Fe.websocket),`$1/`+Fe.longpoll)}endpointURL(){return Ve.appendParams(this.pollEndpoint,{token:this.token})}closeAndRetry(e,t,n){this.close(e,t,n),this.readyState=C.connecting}ontimeout(){this.onerror(`timeout`),this.closeAndRetry(1005,`timeout`,!1)}isActive(){return this.readyState===C.open||this.readyState===C.connecting}poll(){let e={Accept:`application/json`};this.authToken&&(e[`X-Phoenix-AuthToken`]=this.authToken),this.ajax(`GET`,e,null,()=>this.ontimeout(),e=>{if(e){var{status:t,token:n,messages:r}=e;if(t===410&&this.token!==null){this.onerror(410),this.closeAndRetry(3410,`session_gone`,!1);return}this.token=n}else t=0;switch(t){case 200:r.forEach(e=>{setTimeout(()=>this.onmessage({data:e}),0)}),this.poll();break;case 204:this.poll();break;case 410:this.readyState=C.open,this.onopen({}),this.poll();break;case 403:this.onerror(403),this.close(1008,`forbidden`,!1);break;case 0:case 500:this.onerror(500),this.closeAndRetry(1011,`internal server error`,500);break;default:throw Error(`unhandled poll status ${t}`)}})}send(e){typeof e!=`string`&&(e=He(e)),this.currentBatch?this.currentBatch.push(e):this.awaitingBatchAck?this.batchBuffer.push(e):(this.currentBatch=[e],this.currentBatchTimer=setTimeout(()=>{this.batchSend(this.currentBatch),this.currentBatch=null},0))}batchSend(e,t=0){this.awaitingBatchAck=!0;let n=t+Pe,r=e.slice(t,n);this.ajax(`POST`,{"Content-Type":`application/x-ndjson`},r.join(`
@@ -2875,7 +2932,14 @@ function modal(html, onMount){
 /* ---------- sound ---------- */
 const SND = {
   ctx: null, on: localStorage.getItem('cghs_tg_mute') !== '1',
-  ac(){ if(!this.ctx){ try{ this.ctx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); return this.ctx; },
+  ac(){ if(!this.ctx){ try{ this.ctx = new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'}); this.ctx.onstatechange = () => { (this._ls||[]).forEach(f => { try{ f(this.ctx.state); }catch(e){} }); }; }catch(e){} } if(this.ctx && this.ctx.state !== 'running' && this.ctx.state !== 'closed'){ try{ this.ctx.resume(); }catch(e){} } return this.ctx; },
+  onState(f){ (this._ls ||= []).push(f); return () => { this._ls = this._ls.filter(x => x !== f); }; },
+  running(){ return !!(this.ctx && this.ctx.state === 'running'); },
+  // 휴대폰 소리 잠금 해제: 터치할 때마다 시도 (iOS 화면 잠금/앱 전환 후에도 다시 풀림)
+  unlock(){ try{ if(navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; }catch(e){}
+    const c = this.ac(); if(!c) return; if(c.state === 'running' && this._unlocked) return;
+    try{ const b = c.createBuffer(1, 1, 22050), s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0); this._unlocked = true; }catch(e){}
+    if(!this._el){ try{ const el = new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA='); el.loop = false; el.muted = false; el.playsInline = true; el.setAttribute('playsinline',''); this._el = el; el.play().catch(() => {}); }catch(e){} } },
   tone(f, d=.1, type='sine', v=.15, when=0){
     if(!this.on) return; const c = this.ac(); if(!c) return;
     const t = c.currentTime + when, o = c.createOscillator(), g = c.createGain();
@@ -3499,12 +3563,20 @@ function hostOnMsg(m){
     const chg = p && (p.ch !== m.ch);
     H.players[m.id] = Object.assign(p || {}, {id:m.id, name:m.name, tm:m.tm, ch: (typeof m.ch === 'number' && m.ch >= 0) ? m.ch : (p && p.ch) ?? (hashStr(m.id) % 20), last:Date.now(), act:true, bot: !!m.bot});
     if(isNew && !m.bot && H.teams[m.tm]) toastChr(H.teams[m.tm], `${m.name} 입장!`, H.players[m.id].ch);
+    if(m.tm >= 0 && !m.bot) lateStart(m.id);
     if(isNew || chg || p.tm !== m.tm){ renderSide(); if(H.tab === 'lobby') renderLobbyTeams(); }
     return;
   }
   if(m.id && H.players[m.id]) H.players[m.id].last = Date.now();
   if(m.t === 'sc') hostOnScore(m);
   if(m.t === 'ans' && window.quizOnAnswer) quizOnAnswer(m);
+}
+// 게임 도중에 들어오거나(새로고침 후 재접속 포함) 시작 신호를 놓친 폰 → 남은 시간만큼 바로 참여
+function lateStart(pid){
+  const L = H.live; if(!L || L.finishing || !L.g || !H.net) return; const now = performance.now();
+  if(H._lateAt && now - H._lateAt < 1500) return;
+  const el = L.t0 ? (now - L.t0)/1000 : 0, rem = L.dur - el; if(rem < 5) return; if(H.snapshot && !H.snapshot.includes(pid)) H.snapshot.push(pid); H._lateAt = now;
+  H.net.sendDown({t:'start', r:L.round, g:L.g.id, seed:L.seed, dur: Math.floor(rem - 1), late: L.t0 ? 1 : 0});
 }
 function toastChr(t, msg, ch){
   let w = $('.toast-wrap'); if(!w){ w = document.createElement('div'); w.className='toast-wrap'; document.body.appendChild(w); }
@@ -3760,6 +3832,10 @@ let RACE = null;
 function raceDispose(){ if(RACE){ try{ RACE.dispose(); }catch(e){} RACE = null; } }
 function vizInit(g){
   const el = $('#vz'); if(!el) return; const T = H.teams; raceDispose();
+  if((H.view || '3d') === '3d' && g.reveal){
+    el.dataset.viz = 'reveal'; el.innerHTML = `<div id="rv" style="height:100%"></div>`;
+    try{ RACE = revealInit($('#rv'), g); }catch(e){ console.error(e); H.view = 'graph'; return vizInit(g); } return;
+  }
   if((H.view || '3d') === '3d' && window.THREE){
     el.dataset.viz = '3d';
     el.innerHTML = `<div class="r3wrap"><div id="r3" class="r3"><div class="livetag">● LIVE · 천안여고 운동장 중계</div></div><div class="lbx"><div class="lbh">실시간 순위</div><div class="lb" id="lb"></div></div></div>`;
@@ -3784,6 +3860,8 @@ function vizInit(g){
 function vizUpdate(){
   const el = $('#vz'); if(!el || !H.live) return; const g = H.live.g; const viz = el.dataset.viz;
   const st = teamStats();
+  if(viz === 'reveal'){ const tf = H.live.t0 ? (performance.now() - H.live.t0)/1000/H.live.dur : 0; if(RACE) RACE.set(st, tf);
+    const tot = st.reduce((a,x)=>a+x.n,0), dn = st.reduce((a,x)=>a+x.done,0); const d = $('#done'); if(d) d.innerHTML = `참가 ${tot}명 · 제출 ${dn}명 · <b style="color:var(--gold)">점수는 비공개!</b>`; return; }
   if(viz === '3d'){ const tf = H.live.t0 ? (performance.now() - H.live.t0)/1000/H.live.dur : 0; if(RACE) RACE.set(st, tf, g.viz === 'cells'); lbUpdate($('#lb'), g, st);
     const tot = st.reduce((a,x)=>a+x.n,0), dn = st.reduce((a,x)=>a+x.done,0), outN = st.reduce((a,x)=>a+x.outN,0); const d = $('#done'); if(d) d.innerHTML = g.status ? g.status(st) : `참가 ${tot}명 · 완료 ${dn}명${outN ? ` · 탈락 ${outN}명` : ''}`; return; } const ranked = st.slice().sort((a,b)=>b.avg-a.avg); const rankOf = {}; ranked.forEach((x,k)=> rankOf[x.i] = k);
   const mxV = Math.max(1e-9, ...st.map(x => x.v)), top = ranked[0] && ranked[0].avg > 0 ? ranked[0].i : -1;
@@ -3836,7 +3914,7 @@ function finishGameHost(round){
   const g = H.live.g; clearInterval(H.tickIv); MUSIC.stop(1.2);
   const ranked = rankTeams(teamStats());
   if(RACE){ const order = ranked.filter(x => x.rank).map(x => x.i); const lb = $('#lb'); const tm = $('#tm'); if(tm) tm.textContent = '🏁';
-    const d = $('#done'); if(d) d.innerHTML = '<b style="color:var(--gold);font-size:20px">🏁 결승선 통과!</b>';
+    const d = $('#done'); if(d) d.innerHTML = g.reveal ? '<b style="color:var(--gold);font-size:20px">🎉 결과 공개!</b>' : '<b style="color:var(--gold);font-size:20px">🏁 결승선 통과!</b>';
     RACE.finale(order, (i, k) => lbFinish(lb, i, k)).then(() => { if(H.live && H.live.finishing && H.live.round === round) finishGameHost2(g, ranked, round); }); H.live = {g, round, finishing: true}; return; }
   finishGameHost2(g, ranked, round);
 }
@@ -3898,8 +3976,9 @@ function showFinal(){
   $('#nx').onclick = reveal;
 }
 
-const PMUSIC_OFF = ['shout','sail'];  // 마이크 게임은 폰 음악 X
-function pMusicOn(){ return localStorage.getItem('cghs_tg_pmusic') === '1'; }
+const PMUSIC_OFF = [];  // 모든 게임에서 폰 음악 (마이크 게임은 에코 제거 + 작은 소리)
+const PMUSIC_VOL = id => ['shout','sail'].includes(id) ? .35 : .7;
+function pMusicOn(){ return localStorage.getItem('cghs_tg_pmusic2') !== '0'; }
 /* =========================================================
    학생(폰)
    ========================================================= */
@@ -3909,6 +3988,11 @@ function playerEntry(room){
   P = {id: localStorage.getItem('cghs_tg_pid') || uid(), name: localStorage.getItem('cghs_tg_name') || '', room, tm: -1, teams: [], lastRound: null, ch: sc === null ? -1 : +sc};
   preloadImgs(CHARS.map((_,i) => chImgSrc(i)));
   localStorage.setItem('cghs_tg_pid', P.id);
+  // 새로고침·화면 잠금 뒤 다시 열린 경우: 이미 이 방에 들어왔던 폰이면 자동으로 다시 입장
+  if(/^\d{4}$/.test(room || '') && P.name && P.ch >= 0 && localStorage.getItem('cghs_tg_tm_' + room) !== null){
+    pScreen(`${logoHtml(46)}<div class="card" style="text-align:center"><div style="font-size:42px">🔄</div><b>방 ${esc(room)}에 다시 연결하는 중…</b><p class="muted" style="margin:6px 0 0">${esc(P.name)} 님, 잠깐만요!</p></div>`);
+    playerConnect(); return;
+  }
   renderJoin();
 }
 function pScreen(inner, foot=true, acc, bg){
@@ -4075,14 +4159,15 @@ function playerStartGame(m){
   R.kill = () => { MUSIC.stop(.3); R.done = true; R.alive = false; R.timers.forEach(id => { clearTimeout(id); clearInterval(id); }); R.offs.forEach(f => f()); try{ R.cleanup && R.cleanup(); }catch(e){} };
   R.finish = finish;
   const ov = document.createElement('div'); ov.className = 'pover'; arena.appendChild(ov);
-  let c = 3; ov.innerHTML = `<div class="cdring">${c}</div>`; SND.count(); api.vib(40);
+  let c = m.late ? 1 : 3; ov.innerHTML = `<div class="cdring">${m.late ? '바로!' : c}</div>`; SND.count(); api.vib(40);
   const cdi = setInterval(() => { c--; if(c > 0){ ov.innerHTML = `<div class="cdring">${c}</div>`; SND.count(); api.vib(40); } else { clearInterval(cdi); ov.innerHTML = '<div class="gotext" style="font-size:42vw">GO!</div>'; setTimeout(() => ov.remove(), 600); begin(); } }, 1000);
   R.timers.push(cdi);
   function begin(){
     if(R.done) return;
     R.alive = true; R.t0 = performance.now(); SND.go(); api.vib(80);
-    if(g.id !== 'beat' && !PMUSIC_OFF.includes(g.id) && pMusicOn()) MUSIC.play(g.id, {seed: m.seed, force: true, vol: .7});
-    const mb = $('#hmu'); if(mb) mb.onclick = e => { e.stopPropagation(); const on = !pMusicOn(); localStorage.setItem('cghs_tg_pmusic', on ? '1' : '0'); mb.classList.toggle('on', on); if(on && R.alive) MUSIC.play(g.id, {seed: m.seed, force: true, vol: .7}); else MUSIC.stop(.3); };
+    if(g.id !== 'beat' && !PMUSIC_OFF.includes(g.id) && pMusicOn()) MUSIC.play(g.id, {seed: m.seed, force: true, vol: PMUSIC_VOL(g.id)});
+    soundHint(arena, g);
+    const mb = $('#hmu'); if(mb) mb.onclick = e => { e.stopPropagation(); const on = !pMusicOn(); localStorage.setItem('cghs_tg_pmusic2', on ? '1' : '0'); mb.classList.toggle('on', on); if(on && R.alive){ SND.unlock(); MUSIC.play(g.id, {seed: m.seed, force: true, vol: PMUSIC_VOL(g.id)}); } else MUSIC.stop(.3); };
     try{ R.cleanup = g.play(arena, api); }catch(e){ console.error(e); }
     addMascot(R, g, arena);
     R.timers.push(setInterval(() => { if(!R.alive) return; const pl = payload(0); const k = JSON.stringify(pl); if(k !== R.sentKey){ R.sentKey = k; P.net.sendUp(pl); } }, 700));
@@ -4117,6 +4202,16 @@ function playerEndGame(m){
     pScreen(`<div class="chpreview">${pchr(P.ch, 120, me && me.rank === 1 ? 'cheerj' : 'bob')}${chr(myTeam().a, 64)}</div>${sunRank(me?.rank, `${esc(myTeam().n)} · +${me?me.pts:0}점${me && me.txt ? ' · ' + esc(me.txt) : ''}`)}${m.mvp && m.mvp.length ? `<div class="muted" style="font-size:14px">⭐ MVP: ${m.mvp.map(x=>esc(x.n)).join(', ')}</div>`:''}`, true, g?.color);
     if(me && me.rank === 1) SND.fanfare();
   }, 1400);
+}
+
+/* ---------- 소리가 잠겨 있으면 안내 (터치 한 번이면 풀림) ---------- */
+function soundHint(arena, g){
+  if(!SND.on) return; const c = SND.ac(); if(c && c.state === 'running') return;
+  const el = document.createElement('div'); el.className = 'shint'; el.innerHTML = '🔊 화면을 한 번 톡! 터치하면 노래가 나와요'; arena.appendChild(el);
+  const done = () => { el.classList.add('bye'); setTimeout(() => el.remove(), 400); off(); };
+  const off = SND.onState(s => { if(s === 'running') done(); });
+  el.addEventListener('pointerdown', () => SND.unlock());
+  setTimeout(() => { if(SND.running()) done(); }, 1200);
 }
 
 /* ---------- 게임 중 내 캐릭터(마스코트) ---------- */
@@ -4167,6 +4262,8 @@ function charTexture(i, head){
   return tex;
 }
 
+['pointerdown','touchstart','touchend','mousedown','keydown','click'].forEach(ev => window.addEventListener(ev, () => SND.unlock(), {capture:true, passive:true}));
+document.addEventListener('visibilitychange', () => { if(!document.hidden && SND.ctx && SND.ctx.state !== 'running') SND.ac(); });
 function boot(){
   if(QS.get('room') !== null) playerEntry(QS.get('room') || '');
   else if(QS.get('host') !== null) hostEntry();
@@ -4216,7 +4313,7 @@ const PREP_ORIENT = {key:'orient', label:'📱 기울기 센서 켜기 (먼저 �
   try{ if(window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function'){ const r = await DeviceOrientationEvent.requestPermission(); return r === 'granted' ? {ok:true, msg:'기울기 사용 가능!'} : {ok:false, msg:'거절됐어요. 손가락으로 끌어서 참여해요.'}; }
     return {ok:true, msg: 'ontouchstart' in window ? '기울기 사용 가능!' : '센서가 없으면 손가락으로 공을 끌어요.'}; }catch(e){ return {ok:false, msg:'손가락으로 끌어서 참여해요.'}; } }};
 const PREP_MIC = {key:'mic', label:'🎤 마이크 켜기 (먼저 눌러요)', fn: async () => {
-  try{ if(!P.micStream) P.micStream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}}); return {ok:true, msg:'마이크 준비 완료! 시작하면 크게 외쳐요!'}; }
+  try{ if(!P.micStream) P.micStream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:false, autoGainControl:false}}); return {ok:true, msg:'마이크 준비 완료! 시작하면 크게 외쳐요!'}; }
   catch(e){ return {ok:false, msg:'마이크를 쓸 수 없어요. 화면 연타로 응원해요!'}; } }};
 
 const GAMES = [];
@@ -4250,10 +4347,16 @@ GAMES.push({id:'beat', name:'박자왕', icon:'🎵', color:'#ff5fa2', desc:'음
       if(n.bar >= 5 && n.s === 0 && api.rng() < .45) notes.push({t: n.t, lane: (lane + 2 + rint(api.rng,0,1)) % 5, hold: 0, p: n.midi, dup: 1});
     }
     // 노래 재생 — 게임 시간은 오디오 시계 기준 (소리·노트 완벽 싱크)
-    const actx = SND.ac(); const mu = actx ? MUSIC.play('beat', {seed: api.seed, t0: actx.currentTime - api.t(), force: true, vol: 1.15}) : null;
-    const lat = actx ? (actx.outputLatency || actx.baseLatency || 0) : 0;
-    const songT = () => (mu && mu.alive) ? (actx.currentTime - mu.t0 - lat) : api.t();
+    // 게임 시계(api.t)가 기준 → 노트는 항상 내려옴. 노래는 소리가 켜지는 순간 그 시계에 맞춰 시작·보정
+    let mu = null; const songT = () => api.t();
+    const latOf = c => c.outputLatency || c.baseLatency || 0;
+    const startSong = () => { const c = SND.ac(); if(!c || c.state !== 'running' || !api.alive || api.t() > api.dur - .5) return;
+      mu = MUSIC.play('beat', {seed: api.seed, t0: c.currentTime - api.t() - latOf(c), force: true, vol: 1.15}); };
+    startSong(); const offS = SND.onState(s => { if(s === 'running' && (!mu || !mu.alive)) startSong(); });
+    api.every(1000, () => { const c = SND.ctx; if(!c || c.state !== 'running') return; if(!mu || !mu.alive){ startSong(); return; }
+      const drift = (c.currentTime - mu.t0 - latOf(c)) - api.t(); if(Math.abs(drift) > .06) startSong(); });
     api.on(window, 'pagehide', () => MUSIC.stop(.1));
+    api.after((api.dur + 5)*1000, offS);
     const maxScore = notes.length*3 + Math.floor(notes.length/10)*5; let combo = 0, best = 0, msg = '', msgT = 0, msgC = '#fff', lastB = -1;
     const down = new Array(L).fill(false), flash = new Array(L).fill(0), parts = [];
     const judge = lane => {
@@ -4274,7 +4377,7 @@ GAMES.push({id:'beat', name:'박자왕', icon:'🎵', color:'#ff5fa2', desc:'음
     api.on(window, 'pointerup', up); api.on(window, 'pointercancel', up);
     const rr = (x,y,w,h,r) => { ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); };
     api.loop(dt => {
-      const now = songT(); if(!mu){ const b = Math.floor(now/beat); if(b !== lastB && now > 0){ lastB = b; SND.tone(b%4===0?70:110, .09, 'sine', .3); } }
+      const now = songT();
       for(const n of notes){
         if(!n.j && now - n.t > .16){ n.j = -1; combo = 0; msg = 'MISS'; msgC = '#ff8a8a'; msgT = .4; }
         if(n.holding){ const end = n.t + n.hold; if(now >= end){ n.holding = false; api.add(2); msg = 'HOLD +2'; msgC = '#ffd23f'; msgT = .4; } }
@@ -4301,9 +4404,9 @@ GAMES.push({id:'beat', name:'박자왕', icon:'🎵', color:'#ff5fa2', desc:'음
   }});
 /* 3 흔들흔들 */
 GAMES.push({id:'shake', name:'흔들흔들', icon:'📳', color:'#ff7a59', desc:'폰 흔들기', lead:'흔든 만큼 도토리가 쌓여요!', kicker:'빠르게 · 팀원 모두 참여', dur:15, unit:'회', viz:'jars', botMax:80, tags:['흔들기 센서'], prep: PREP_MOTION,
-  how:['폰을 꽉 쥐고 위아래로 흔들기','흔들 때마다 나무에서 도토리가 떨어져요','센서 없는 기기는 좌우 버튼 번갈아 연타'], tip:'아이폰은 [흔들기 센서 켜기]를 먼저! 폰 놓치지 않게 조심!',
+  how:['폰을 꽉 쥐고 위아래로 힘껏 흔들기','흔들 때마다 나무에서 도토리가 떨어져요','센서 없는 기기(크롬북)만 버튼 — 흔드는 게 훨씬 빨라요'], tip:'아이폰은 [흔들기 센서 켜기]를 먼저! 폰 놓치지 않게 손목 끈·꽉 쥐기!',
   play(el, api){
-    const {c, ctx, W, H} = api.canvas(); const acorns = []; let shakeA = 0, got = false, up = false, lastC = 0, fill = 0;
+    const {c, ctx, W, H} = api.canvas(); const acorns = []; let shakeA = 0, fill = 0;
     const tree = (sway) => {
       ctx.save(); ctx.translate(W/2, H*.52); ctx.rotate(sway*.06);
       ctx.fillStyle = '#7a4a2a'; ctx.fillRect(-14, -10, 28, H*.2);
@@ -4313,13 +4416,27 @@ GAMES.push({id:'shake', name:'흔들흔들', icon:'📳', color:'#ff7a59', desc:
     };
     const jarX = W/2, jarY = H - 20, jarW = Math.min(170, W*.5), jarH = H*.26;
     const drop = () => { acorns.push({x: W/2 + (Math.random()-.5)*160, y: H*.35, vy: 0, r: Math.random()*6}); };
-    const hit = () => { api.add(1); SND.tap(); api.vib(15); shakeA = 1; drop(); };
-    api.on(window, 'devicemotion', e => { const a = e.accelerationIncludingGravity || e.acceleration; if(!a || a.x == null) return; got = true;
-      const mag = Math.sqrt(a.x*a.x + a.y*a.y + a.z*a.z), dev = Math.abs(mag - 9.8);
-      if(!up && dev > 9 && performance.now() - lastC > 90){ up = true; lastC = performance.now(); if(api.alive) hit(); } else if(up && dev < 4) up = false; });
-    let side = null;
-    api.after(1300, () => { if(got) return; const d = document.createElement('div'); d.style.cssText = 'position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px'; d.innerHTML = '<button class="gbtn" data-s="l" style="padding:26px 0">⬅ 흔들</button><button class="gbtn" data-s="r" style="padding:26px 0">흔들 ➡</button>'; el.appendChild(d);
-      d.querySelectorAll('button').forEach(b => tapDown(b, api, () => { if(side === b.dataset.s) return; side = b.dataset.s; hit(); })); });
+    const hit = () => { if(!api.alive) return; api.add(1); SND.tap(); api.vib(15); shakeA = 1; drop(); };
+    // ── 실제 흔들기 감지: 중력을 뺀 가속도의 크기가 임계값을 넘었다가 내려오면 1회 ──
+    let got = false, gInit = false, gx = 0, gy = 0, gz = 0, up = false, lastC = 0, fb = null, ov = null;
+    const onMotion = e => { const la = e.acceleration, ag = e.accelerationIncludingGravity; let x, y, z;
+      if(la && la.x != null && (Math.abs(la.x) + Math.abs(la.y) + Math.abs(la.z)) > 1e-4){ x = la.x; y = la.y; z = la.z || 0; }
+      else if(ag && ag.x != null){ if(!gInit){ gx = ag.x; gy = ag.y; gz = ag.z || 0; gInit = true; } gx += (ag.x - gx)*.08; gy += (ag.y - gy)*.08; gz += ((ag.z || 0) - gz)*.08; x = ag.x - gx; y = ag.y - gy; z = (ag.z || 0) - gz; }
+      else return;
+      if(!got){ got = true; if(fb){ fb.remove(); fb = null; } if(ov){ ov.remove(); ov = null; } }
+      const m = Math.sqrt(x*x + y*y + z*z), now = performance.now();
+      if(!up && m > 11 && now - lastC > 110){ up = true; lastC = now; hit(); } else if(up && m < 4.5) up = false; };
+    api.on(window, 'devicemotion', onMotion);
+    // 센서가 정말 없는 기기(크롬북 등)만 버튼 — 센서보다 느리게(초당 최대 4회)
+    let side = null, lastB = 0;
+    const showFallback = () => { if(got || fb || !api.alive) return; fb = document.createElement('div'); fb.style.cssText = 'position:absolute;left:0;right:0;bottom:0;padding:10px;z-index:5';
+      fb.innerHTML = '<div style="text-align:center;font-size:12px;font-weight:800;color:#ffd9c8;margin-bottom:6px">흔들기 센서가 없는 기기예요 · 버튼을 번갈아 (흔드는 것보다 느려요)</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="gbtn" data-s="l" style="padding:24px 0">⬅ 흔들</button><button class="gbtn" data-s="r" style="padding:24px 0">흔들 ➡</button></div>';
+      el.appendChild(fb); fb.querySelectorAll('button').forEach(b => tapDown(b, api, () => { const now = performance.now(); if(side === b.dataset.s || now - lastB < 250) return; side = b.dataset.s; lastB = now; hit(); })); };
+    const needPerm = window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === 'function';
+    api.after(700, () => { if(got || !api.alive) return;
+      if(needPerm){ ov = document.createElement('div'); ov.className = 'shkgo'; ov.innerHTML = '<div style="font-size:54px">📳</div><div style="font-size:20px">폰을 흔들려면 센서를 켜야 해요</div><button>흔들기 센서 켜기</button><div style="font-size:13px;opacity:.8">버튼을 누른 뒤 [허용]을 눌러 주세요</div>'; el.appendChild(ov);
+        ov.querySelector('button').onclick = async () => { let r = 'denied'; try{ r = await DeviceMotionEvent.requestPermission(); }catch(e){} if(ov){ ov.remove(); ov = null; } if(r !== 'granted') showFallback(); else api.after(1500, () => { if(!got) showFallback(); }); }; }
+      else api.after(1100, showFallback); });
     api.loop(dt => {
       shakeA *= Math.pow(.02, dt); const sway = Math.sin(performance.now()/40)*shakeA*8;
       const g = ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,'#3a1d3d'); g.addColorStop(1,'#140a24'); ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
@@ -4397,10 +4514,10 @@ GAMES.push({id:'piano', name:'피아노', icon:'🎹', color:'#ffd23f', desc:'�
       ctx.fillStyle = '#1d3fbf'; ctx.fillRect(0, 0, W*k/N, 6); });
   }});
 /* 8 10초를 멈춰라 */
-GAMES.push({id:'stop10', name:'10초를 멈춰라', icon:'⏱️', color:'#ff7ac6', desc:'감으로 딱 10초', lead:'시계가 사라져도 딱 10.00초에 멈춰요!', kicker:'감각 · 기회는 한 번', dur:20, unit:'', viz:'tiles', tags:['감각'],
+GAMES.push({id:'stop10', reveal:true, name:'10초를 멈춰라', icon:'⏱️', color:'#ff7ac6', desc:'감으로 딱 10초', lead:'시계가 사라져도 딱 10.00초에 멈춰요!', kicker:'감각 · 기회는 한 번', dur:20, unit:'', viz:'tiles', tags:['감각'],
   how:['시작하면 시계가 돌아가다 3초 뒤 사라져요','속으로 세다가 딱 10초라고 생각될 때 STOP!','10.00초에 가장 가까운 팀이 1등 · 기회는 한 번'], tip:'팀 점수 = 팀원들의 오차 평균 (작을수록 좋아요)',
   fmt: x => x.nv ? `±${x.v.toFixed(2)}<small>초</small>` : '?.??', sub: x => `멈춤 ${x.nv}/${x.n}명`,
-  bot: (frac, sk, dur, t) => t >= 11 ? (() => { const err = Math.abs((Math.random()-.5)*2*(1.6 - sk*1.4)); return {v: +err.toFixed(2), s: Math.max(0, 1000 - err*1000), d: (10+err).toFixed(2)+'초', f:1}; })() : {s:0},
+  bot: (frac, sk, dur, t) => t >= Math.min(11, dur - 1) ? (() => { const err = Math.abs((Math.random()-.5)*2*(1.6 - sk*1.4)); return {v: +err.toFixed(2), s: Math.max(0, 1000 - err*1000), d: (10+err).toFixed(2)+'초', f:1}; })() : {s:0},
   play(el, api){
     el.innerHTML = `<div class="gcenter"><div style="color:#cdd8ff;font-weight:800">목표 <b style="color:#ff7ac6">10.00초</b></div><div id="clk" style="font-size:min(26vw,120px);font-weight:900;font-variant-numeric:tabular-nums;text-shadow:0 0 30px #ff7ac6">0.00</div>
       <button id="bt" style="width:min(62vw,280px);height:min(62vw,280px);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3a0,#ffd23f 55%,#e0a000);color:#2a1f4a;font-size:52px;font-weight:900;box-shadow:0 12px 0 #a87800,0 0 50px rgba(255,210,63,.5)">STOP</button><div id="res" style="font-size:20px;font-weight:800;min-height:28px"></div></div>`;
@@ -4441,7 +4558,7 @@ GAMES.push({id:'lemon', name:'레몬짜기', icon:'🍋', color:'#d4e157', desc:
   }});
 /* 10 순간포착 */
 const rulerFall = seed => 2.2 + mulberry32(seed + 31)()*3.5;
-GAMES.push({id:'ruler', name:'순간포착', icon:'📏', color:'#ffb84d', desc:'반응 속도', lead:'떨어지는 자를 순간 잡아라!', kicker:'반응 속도 · 기회는 한 번', dur:12, unit:'', viz:'tiles', tags:['반응 속도'],
+GAMES.push({id:'ruler', reveal:true, name:'순간포착', icon:'📏', color:'#ffb84d', desc:'반응 속도', lead:'떨어지는 자를 순간 잡아라!', kicker:'반응 속도 · 기회는 한 번', dur:12, unit:'', viz:'tiles', tags:['반응 속도'],
   how:['자가 언제 떨어질지 아무도 몰라요','떨어지는 순간 화면을 탭!','먼저 누르면 부정출발 — 기회는 한 번'], tip:'팀 점수 = 팀원 반응 시간 평균 (짧을수록 좋아요)',
   fmt: x => x.nv ? `${x.v.toFixed(3)}<small>초</small>` : '…', sub: x => `잡음 ${x.nv}/${x.n}명`,
   status: st => { const t = H.live && H.live.t0 ? (performance.now() - H.live.t0)/1000 : 0; return t > rulerFall(H.live.seed) ? '<b style="color:var(--gold);font-size:22px">지금!!</b>' : '언제 떨어질까…'; },
@@ -4826,7 +4943,7 @@ GAMES.push({id:'memory', name:'반짝 기억', icon:'✨', color:'#7c8cff', desc
     round();
   }});
 /* 24 금고 열기 */
-GAMES.push({id:'safe', name:'금고 열기', icon:'🔐', color:'#3ddc84', desc:'업·다운 추리', lead:'단 한 번에! 비밀번호(1~100)를 가장 빨리 맞혀요', kicker:'추리 · 완주 경주', dur:45, unit:'', viz:'tiles', tags:['추리'],
+GAMES.push({id:'safe', reveal:true, name:'금고 열기', icon:'🔐', color:'#3ddc84', desc:'업·다운 추리', lead:'단 한 번에! 비밀번호(1~100)를 가장 빨리 맞혀요', kicker:'추리 · 완주 경주', dur:45, unit:'', viz:'tiles', tags:['추리'],
   how:['숫자를 넣으면 UP / DOWN 힌트','모든 팀이 같은 비밀번호','가장 빨리 맞힌 팀이 1등'], tip:'반씩 나눠 찾으면 7번 안에 열려요 (이분 탐색!)',
   fmt: x => { const b = x.best || {}; const done = x.done >= x.n && x.n; return `<span style="display:inline-flex;align-items:center;gap:8px">${ringSvg(Math.min(1, x.p), 46, done ? 'var(--mint)' : 'var(--acc)').replace('<svg','<svg style="transform:rotate(-90deg)"')}${done ? fmtNum(x.v)+'<small>초</small>' : esc(b.d || '1~100')}</span>`; },
   sub: x => `열림 ${x.done}/${x.n}명`,
@@ -4937,21 +5054,34 @@ GAMES.push({id:'kart', name:'카트 레이스', icon:'🏎️', color:'#ff4f8b',
     const ui = document.createElement('div'); ui.style.cssText = 'position:absolute;inset:0;pointer-events:none'; ui.innerHTML = `<canvas id="mm" width="240" height="180" style="position:absolute;left:8px;top:8px;width:120px;height:90px;background:rgba(0,0,0,.35);border-radius:12px"></canvas>
       <div id="lap" style="position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.5);padding:4px 14px;border-radius:99px;font-weight:900;font-size:18px">LAP 1/3</div>
       <div id="pos" style="position:absolute;top:8px;right:10px;font-size:38px;font-weight:900;font-style:italic;color:#ffd23f;text-shadow:0 3px 0 #000">1위</div>
-      <div id="spd" style="position:absolute;left:10px;bottom:12px;font-size:28px;font-weight:900;font-style:italic;text-shadow:0 2px 6px #000">0<small style="font-size:13px"> km/h</small></div>
-      <button id="itm" style="pointer-events:auto;position:absolute;right:12px;bottom:12px;width:96px;height:96px;border-radius:24px;font-size:46px;background:rgba(0,0,0,.45);border:3px solid rgba(255,255,255,.5)">·</button>
-      <div style="position:absolute;bottom:30px;left:50%;transform:translateX(-50%);display:flex;gap:70px;font-size:34px;opacity:.6"><span>◀</span><span>▶</span></div>`; el.appendChild(ui);
+      <div id="spd" style="position:absolute;left:14px;bottom:144px;font-size:26px;font-weight:900;font-style:italic;text-shadow:0 2px 6px #000">0<small style="font-size:13px"> km/h</small></div>
+      <div class="kpad" data-d="-1" style="left:8px">◀</div><div class="kpad" data-d="1" style="right:8px">▶</div>
+      <button id="itm" style="pointer-events:auto;position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:84px;height:84px;border-radius:24px;font-size:42px;background:rgba(0,0,0,.5);border:3px solid rgba(255,255,255,.55)">·</button>`; el.appendChild(ui);
+    el.style.touchAction = 'none'; ui.style.touchAction = 'none';
     const mm = ui.querySelector('#mm').getContext('2d'); const xs = pts.map(p=>p.x), zs = pts.map(p=>p.z); const mnx = Math.min(...xs), mxx = Math.max(...xs), mnz = Math.min(...zs), mxz = Math.max(...zs);
     const mmx = x => 14 + (x - mnx)/(mxx - mnx)*212, mmz = z => 14 + (z - mnz)/(mxz - mnz)*152;
     let s = -14, lat = 0, v = 0, steer = 0, lap = 0, item = null, boostT = 0, shieldT = 0, spinT = 0, finished = false;
     const itmB = ui.querySelector('#itm'); const ICON = {boost:'🚀', banana:'🍌', shield:'🛡️'};
     tapDown(itmB, api, () => { if(!item) return; if(item === 'boost'){ boostT = 2.2; SND.go(); } else if(item === 'shield'){ shieldT = 6; SND.good(); } else { addBanana(s - 6, lat); SND.tick(); } item = null; itmB.textContent = '·'; });
-    const press = new Map(); const upd = () => { let a = 0; press.forEach(x => a += x); steer = clamp(a, -1, 1); };
-    api.on(el, 'pointerdown', e => { if(e.target === itmB) return; e.preventDefault(); const r = el.getBoundingClientRect(); press.set(e.pointerId, e.clientX - r.left < r.width/2 ? -1 : 1); upd(); });
-    const rel = e => { press.delete(e.pointerId); upd(); }; api.on(window, 'pointerup', rel); api.on(window, 'pointercancel', rel);
+    // 조종: 왼쪽/오른쪽 패드(또는 화면 왼쪽/오른쪽 절반). 손가락을 밀어 옮기면 방향도 바뀜
+    const press = new Map(); const pads = [...ui.querySelectorAll('.kpad')];
+    const upd = () => { let a = 0; press.forEach(x => a += x); steer = clamp(a, -1, 1); pads.forEach(p => p.classList.toggle('on', [...press.values()].includes(+p.dataset.d))); };
+    const sideOf = e => { const r = el.getBoundingClientRect(); return e.clientX - r.left < r.width/2 ? -1 : 1; };
+    api.on(el, 'pointerdown', e => { if(e.target === itmB) return; e.preventDefault(); try{ el.setPointerCapture(e.pointerId); }catch(_){} press.set(e.pointerId, sideOf(e)); lastIn = api.t(); upd(); });
+    api.on(el, 'pointermove', e => { if(!press.has(e.pointerId)) return; const sd = sideOf(e); if(sd !== press.get(e.pointerId)){ press.set(e.pointerId, sd); upd(); } });
+    const rel = e => { if(press.delete(e.pointerId)) upd(); }; api.on(window, 'pointerup', rel); api.on(window, 'pointercancel', rel); api.on(el, 'lostpointercapture', rel);
+    api.on(window, 'keydown', e => { if(e.key === 'ArrowLeft') press.set('kL', -1); if(e.key === 'ArrowRight') press.set('kR', 1); lastIn = api.t(); upd(); });
+    api.on(window, 'keyup', e => { if(e.key === 'ArrowLeft') press.delete('kL'); if(e.key === 'ArrowRight') press.delete('kR'); upd(); });
+    let lastIn = 0, offT = 0;
+    el.__kart = () => ({lat: +lat.toFixed(2), off: Math.abs(lat) > W/2, v: +v.toFixed(1), steer, half: W/2});
     api.loop(dt => {
       const t = api.t(); const off = Math.abs(lat) > W/2;
-      if(!finished){ lat += steer*12*dt; lat = clamp(lat, -W/2 - 5, W/2 + 5);
-        const vmax = (boostT > 0 ? 50 : 34) * (off ? .45 : 1) * (spinT > 0 ? .25 : 1); v += (v < vmax ? 15 : -35)*dt; v = Math.max(0, v); s += v*dt; }
+      if(!finished){ lat += steer*(off ? 15 : 12)*dt;
+        // 잔디 탈출 도우미: 잔디에서 1초 넘게 조종이 없으면 도로 쪽으로 살짝 끌어당김
+        offT = off ? offT + dt : 0; if(off && (steer === 0 || Math.sign(steer) === Math.sign(lat)) && offT > 1) lat -= Math.sign(lat)*Math.min(5, 2 + offT*2)*dt;
+        if(off && steer !== 0 && Math.sign(steer) !== Math.sign(lat)) lat -= Math.sign(lat)*3*dt;
+        lat = clamp(lat, -W/2 - 3.5, W/2 + 3.5);
+        const vmax = (boostT > 0 ? 50 : 34) * (off ? .6 : 1) * (spinT > 0 ? .25 : 1); v += (v < vmax ? 15 : -35)*dt; v = Math.max(0, v); s += v*dt; }
       else v *= Math.pow(.3, dt);
       boostT -= dt; shieldT -= dt; spinT -= dt;
       const prog = Math.max(0, Math.min(1, s/(3*L))); const nl = Math.floor(Math.max(0, s)/L);
@@ -5014,7 +5144,7 @@ GAMES.push({id:'sail', name:'돛단배 레이스', icon:'⛵', color:'#3fd0f0', 
   }});
 
 /* 스카이다이빙 착지왕 */
-GAMES.push({id:'sky', name:'스카이다이빙 착지왕', icon:'🪂', color:'#ffb84d', desc:'과녁 한가운데로 착지', lead:'비행기에서 뛰어내려 과녁 한가운데로! 정확하고 빠를수록 1등', kicker:'3D · 팀원 모두 참여', dur:40, unit:'', viz:'tiles', d3:true, tags:['타이밍','조작'],
+GAMES.push({id:'sky', reveal:true, name:'스카이다이빙 착지왕', icon:'🪂', color:'#ffb84d', desc:'과녁 한가운데로 착지', lead:'비행기에서 뛰어내려 과녁 한가운데로! 정확하고 빠를수록 1등', kicker:'3D · 팀원 모두 참여', dur:40, unit:'', viz:'tiles', d3:true, tags:['타이밍','조작'],
   how:['비행기가 과녁 쪽으로 날아가요 · 좋은 때에 화면을 톡! 눌러 뛰어내리기','떨어지는 동안 꾹 누르면 급강하 · [🪂 낙하산]은 너무 늦으면 쿵! 감점','낙하산이 펴지면 화면 왼쪽·오른쪽을 눌러 과녁 가운데로'], tip:'가운데에 가깝고 빨리 내려올수록 점수 UP',
   fmt: x => x.nv ? `${Math.round(x.avg)}<small>점</small>` : '…', sub: x => `착지 ${x.nv}/${x.n}명`,
   bot: (frac, sk, dur, t) => t >= 16 ? (() => { const d = Math.random()*30*(1.3-sk); const sc = Math.max(0, Math.round(1000 - d*25 - (t - 12)*5)); return {v: +d.toFixed(1), s: sc, d: `${d.toFixed(1)}m`, f:1}; })() : {s:0},
@@ -5221,6 +5351,74 @@ function lbUpdate(el, g, st){
     el._prev[x.i] = k;
     r.classList.toggle('lead', x.n && k === 0 && x.avg > 0); r.classList.toggle('out', !!x.out);
     if(H.flash[x.i] && now - H.flash[x.i] < 300 && !r.querySelector('.dg')){ const d = document.createElement('span'); d.className = 'dg'; d.textContent = g.dingText || '땡!'; r.appendChild(d); setTimeout(() => d.remove(), 700); } });
+}
+
+/* ============================================================
+   결과형 게임(10초 멈춰라 · 순간포착 · 스카이다이빙 · 금고 열기)용
+   2D "비공개 → 꼴찌부터 공개" 연출. race3dInit 과 같은 인터페이스
+   {set(st, timeFrac), finale(order, cb) → Promise, dispose()}
+   ============================================================ */
+function revealInit(host, g){
+  const T = H_TEAMS(); const N = T.length; const cols = N <= 3 ? N : N <= 4 ? 4 : N <= 6 ? 3 : N <= 8 ? 4 : N <= 10 ? 5 : 6;
+  host.innerHTML = `<div class="rvw">
+    <div class="rvsweep"></div>
+    <div class="rvtop"><span class="rvlock">🔒</span><b>결과는 마지막에 한꺼번에 공개!</b><span class="rvsub">${esc(g.name)} · 누가 가장 잘했을까?</span></div>
+    <div class="rvgrid" style="grid-template-columns:repeat(${cols},1fr)">${T.map((t,i)=>`<div class="rvc" data-i="${i}" style="--c:${t.c}">
+      <div class="rvin"><div class="rvf front">
+        <div class="rvh">${chr(t.a, 34)}<span>${esc(t.n)}</span></div>
+        <div class="rvch">${pchr(teamCaptainCh(i), 118, 'rvsway')}</div>
+        <div class="rvq">???</div>
+        <div class="rvdots"></div><div class="rvst">도전 중…</div>
+      </div><div class="rvf back"><div class="rvrk"></div>${pchr(teamCaptainCh(i), 104)}<div class="rvv">-</div><div class="rvtn">${esc(t.n)}</div></div></div>
+    </div>`).join('')}</div>
+    <div class="rvcount"></div>
+    <div class="rvbanner"></div>
+  </div>`;
+  const W = host.querySelector('.rvw'); let last = [], alive = true, lastSec = -1;
+  const card = i => W.querySelector(`.rvc[data-i="${i}"]`);
+  const api = {
+    set(st, tf){ if(!alive) return; last = st;
+      st.forEach(x => { const c = card(x.i); if(!c) return; const n = x.n || 0, d = Math.min(n, x.done || 0), o = x.outN || 0;
+        const dots = c.querySelector('.rvdots'); const want = Math.min(n, 12);
+        if(dots.children.length !== want) dots.innerHTML = '<i></i>'.repeat(want);
+        [...dots.children].forEach((e,k) => e.className = k < d ? 'ok' : k < d + o ? 'x' : '');
+        const was = c.classList.contains('sub'); const allDone = n > 0 && d + o >= n;
+        c.classList.toggle('sub', allDone); c.classList.toggle('none', !n);
+        c.querySelector('.rvst').textContent = !n ? '참가자 없음' : allDone ? '제출 완료! 🔐' : d ? `${d}/${n}명 제출` : '도전 중…';
+        if(allDone && !was){ c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); SND.tone(880, .08, 'triangle', .08); }
+      });
+      const rem = Math.ceil((1 - Math.min(1, tf || 0))*(H.live ? H.live.dur : 0)); const cd = W.querySelector('.rvcount');
+      if(rem <= 5 && rem > 0){ if(rem !== lastSec){ lastSec = rem; cd.textContent = rem; cd.classList.remove('beat'); void cd.offsetWidth; cd.classList.add('beat'); W.classList.add('tense'); SND.tone(rem === 1 ? 660 : 440, .12, 'square', .06); } }
+      else if(rem > 5) cd.textContent = '';
+    },
+    async finale(order, cb){
+      const st = teamStats(); const byI = {}; st.forEach(x => byI[x.i] = x);
+      const cd = W.querySelector('.rvcount'); cd.textContent = ''; W.classList.remove('tense'); W.classList.add('fin');
+      const bn = W.querySelector('.rvbanner'); const show = (html, cls='') => { bn.className = 'rvbanner on ' + cls; bn.innerHTML = html; };
+      // 1) 두구두구
+      show('<span>🥁</span> 결과 공개!'); const roll = setInterval(() => SND.noise(.05, .08), 70); await sleep(1600); clearInterval(roll); bn.className = 'rvbanner';
+      const seq = [...order].reverse(); const step = Math.max(.45, Math.min(1.1, 6.5/Math.max(1, seq.length)));
+      for(let k = 0; k < seq.length; k++){ if(!alive) return;
+        const i = seq[k], rank = order.length - k, c = card(i); if(!c) continue; const x = byI[i];
+        const first = rank === 1;
+        if(first){ show('<span>👑</span> 대망의 1위는…!', 'gold'); W.classList.add('dark'); c.classList.add('spot'); const r2 = setInterval(() => SND.noise(.05, .1), 55); await sleep(1700); clearInterval(r2); bn.className = 'rvbanner'; }
+        c.classList.remove('spot'); c.querySelector('.rvrk').textContent = rank + '위'; c.querySelector('.rvv').innerHTML = x && x.n ? teamText(g, x) : '기록 없음';
+        c.classList.add('flip', 'r' + Math.min(rank, 4)); if(first) c.classList.add('win');
+        if(first){ SND.good(); try{ confetti(3000); }catch(e){} W.classList.remove('dark'); }
+        else SND.tone(330 + (order.length - rank)*70, .16, 'triangle', .12);
+        if(cb) cb(i, rank);
+        await sleep((first ? 1.9 : step)*1000);
+      }
+      // 3) 순위대로 정렬
+      W.querySelectorAll('.rvc').forEach(c => { if(c.classList.contains('flip')) c.classList.add('done'); });
+      const rects = {}; W.querySelectorAll('.rvc').forEach(c => rects[c.dataset.i] = c.getBoundingClientRect());
+      const grid = W.querySelector('.rvgrid'); order.forEach(i => { const c = card(i); if(c) grid.appendChild(c); });
+      W.querySelectorAll('.rvc').forEach(c => { const a = rects[c.dataset.i], b = c.getBoundingClientRect(); c.animate([{transform:`translate(${a.left-b.left}px,${a.top-b.top}px)`},{transform:'none'}], {duration:650, easing:'cubic-bezier(.2,.8,.2,1)'}); });
+      await sleep(1400);
+    },
+    dispose(){ alive = false; host.innerHTML = ''; }
+  };
+  return api;
 }
 
 /* =========================================================
