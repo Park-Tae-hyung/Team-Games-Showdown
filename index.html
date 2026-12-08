@@ -5104,10 +5104,12 @@ GAMES.push({id:'kart', name:'카트 레이스', icon:'🏎️', color:'#ff4f8b',
       const t = api.t(); const off = Math.abs(lat) > W/2;
       if(!finished){
         // 직접 운전: 커브에서는 도로가 휘어 차가 바깥으로 밀림 → 직접 꺾어야 함 (자율주행 없음)
-        const k = curv(s); hd += (steer*(off ? 2.3 : 1.9) - k*v)*dt; hd *= Math.exp(-.9*dt); hd = clamp(hd, -1, 1);
+        const k = curv(s); hd += (steer*(off ? 2.3 : 1.9) - k*v*(off ? .4 : 1))*dt; hd *= Math.exp(-.9*dt); hd = clamp(hd, -1, 1);
         lat += Math.sin(hd)*v*dt; const lim = W/2 + 3.5;
+        // 잔디 탈출: 도로 쪽 버튼(◀/▶)을 누르면 속도와 상관없이 도로로 확실히 돌아옴
+        if(off && steer !== 0 && Math.sign(steer) === -Math.sign(lat)){ lat -= Math.sign(lat)*(6 + v*.25)*dt; hd += (-Math.sign(lat)*.3 - hd)*Math.min(1, dt*5); }
         if(Math.abs(lat) > lim){ lat = Math.sign(lat)*lim; if(Math.sign(hd) === Math.sign(lat)) hd *= .4; }
-        const vmax = (boostT > 0 ? 50 : 34) * (off ? .6 : 1) * (spinT > 0 ? .25 : 1);
+        const vmax = (boostT > 0 ? 50 : 34) * (off ? .62 : 1) * (spinT > 0 ? .25 : 1);
         if(gas || boostT > 0) v += (v < vmax ? 15 : -35)*dt; else v -= (v > 12 ? 28 : 18)*dt;   // 손 떼면 브레이크
         v = Math.max(0, v); s += v*dt; }
       else v *= Math.pow(.3, dt);
