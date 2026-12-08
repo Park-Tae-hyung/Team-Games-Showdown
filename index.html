@@ -4918,14 +4918,17 @@ GAMES.push({id:'balloon', name:'색깔 풍선', icon:'🎈', color:'#ff4d6d', de
       if(+b.dataset.i === col){ api.add(1); SND.hit(); bw.firstChild.classList.add('pop'); el.querySelector('#sc').textContent = api.score + '개'; api.after(180, next); } else { api.lock(1000); api.after(1000, next); } }));
   }});
 /* 21 구구단 릴레이 */
-GAMES.push({id:'gugu', name:'구구단 릴레이', icon:'9×9', color:'#ff9a4a', desc:'스피드 계산', lead:'오늘의 단을 가장 빨리 완주!', kicker:'계산 · 완주 경주', dur:45, unit:'', viz:'cells', cells:18, tags:['완주 경주','계산'],
-  how:['모든 팀이 같은 단 2개에 도전 (예: 6단 → 7단)','×1부터 ×9까지 차례로 답을 입력','가장 빨리 완주한 팀이 1등'], tip:'답 자릿수만큼 입력하면 자동으로 채점돼요', fmt: raceFmt(18), bot: botRace(18),
+GAMES.push({id:'gugu', name:'구구단 릴레이', icon:'9×9', color:'#ff9a4a', desc:'스피드 계산', lead:'랜덤 구구단 18문제를 가장 빨리 완주!', kicker:'계산 · 완주 경주', dur:45, unit:'', viz:'cells', cells:18, tags:['완주 경주','계산'],
+  how:['2단~9단 중에서 랜덤으로 18문제 (예: 7×4 → 3×8 → 9×6…)','모든 팀이 같은 문제를 같은 순서로 풀어요','가장 빨리 18문제를 완주한 팀이 1등'], tip:'답 자릿수만큼 입력하면 자동으로 채점돼요', fmt: raceFmt(18), bot: botRace(18),
   play(el, api){
-    const d1 = rint(api.rng,3,8), d2 = d1 + 1; const Q = [...Array(9)].map((_,i)=>[d1,i+1]).concat([...Array(9)].map((_,i)=>[d2,i+1]));
+    // 2~9단 × 2~9 중 랜덤 18문제 (중복 없음 · 모든 폰이 같은 순서 → 공정한 경주)
+    const pool = []; for(let a = 2; a <= 9; a++) for(let b = 2; b <= 9; b++) pool.push([a,b]);
+    for(let i = pool.length - 1; i > 0; i--){ const j = Math.floor(api.rng()*(i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    const Q = pool.slice(0, 18);
     el.innerHTML = `<div class="gcenter" style="gap:12px"><div class="dots" id="dt">${Q.map(()=>'<i></i>').join('')}</div><div style="font-weight:900;color:#ffb98a" id="dn"></div><div class="qcard" id="q" style="font-size:min(12vw,54px)"></div><div class="disp" id="inp">&nbsp;</div>
       <div class="kpad">${[1,2,3,4,5,6,7,8,9].map(k=>`<button data-k="${k}">${k}</button>`).join('')}<button data-k="del">⌫</button><button data-k="0">0</button><button data-k="clr">C</button></div></div>`;
     let k = 0, inp = '';
-    const show = () => { if(k >= Q.length) return; const [a,b] = Q[k]; el.querySelector('#q').textContent = `${a} × ${b} = ?`; el.querySelector('#dn').textContent = `${a}단 · ${b}/9`; el.querySelector('#inp').innerHTML = inp || '&nbsp;'; el.querySelectorAll('#dt i').forEach((d,i) => d.classList.toggle('on', i < k)); };
+    const show = () => { if(k >= Q.length) return; const [a,b] = Q[k]; el.querySelector('#q').textContent = `${a} × ${b} = ?`; el.querySelector('#dn').textContent = `랜덤 구구단 · ${k + 1}/${Q.length}`; el.querySelector('#inp').innerHTML = inp || '&nbsp;'; el.querySelectorAll('#dt i').forEach((d,i) => d.classList.toggle('on', i < k)); };
     show();
     el.querySelectorAll('[data-k]').forEach(b => tapDown(b, api, () => { if(k >= Q.length) return; const key = b.dataset.k; SND.tick();
       if(key === 'del') inp = inp.slice(0,-1); else if(key === 'clr') inp = ''; else inp += key;
