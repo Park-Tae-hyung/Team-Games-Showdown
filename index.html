@@ -3797,7 +3797,7 @@ async function runGameHost(g){
   await countdownFx(g.color);
   if(H.round !== round) return;
   const t0 = performance.now(); H.live.t0 = t0;
-  { const ac = SND.ac(); MUSIC.play(g.id, {seed, t0: ac ? ac.currentTime + (g.id === 'beat' ? .25 : .05) : undefined, vol: ['shout','sail'].includes(g.id) ? .45 : 1}); }
+  { const ac = SND.ac(); MUSIC.play(g.id, {seed, t0: ac ? ac.currentTime + (g.id === 'beat' ? .25 : .05) : undefined, vol: g.id === 'shout' ? .25 : g.id === 'sail' ? .45 : 1}); }
   clearInterval(H.liveIv);
   H.liveIv = setInterval(() => {
     const left = Math.max(0, dur - (performance.now()-t0)/1000);
@@ -3980,7 +3980,7 @@ function showFinal(){
   $('#nx').onclick = reveal;
 }
 
-const PMUSIC_OFF = [];  // 모든 게임에서 폰 음악 (마이크 게임은 에코 제거 + 작은 소리)
+const PMUSIC_OFF = ['shout'];  // 함성 대결은 폰 음악이 마이크에 섞이면 점수가 부풀려지므로 폰 음악 끔
 const PMUSIC_VOL = id => ['shout','sail'].includes(id) ? .35 : .7;
 function pMusicOn(){ return localStorage.getItem('cghs_tg_pmusic2') !== '0'; }
 /* =========================================================
@@ -4170,7 +4170,7 @@ function playerStartGame(m){
     if(R.done) return;
     R.alive = true; R.t0 = performance.now(); SND.go(); api.vib(80);
     if(g.id !== 'beat' && !PMUSIC_OFF.includes(g.id) && pMusicOn()) MUSIC.play(g.id, {seed: m.seed, force: true, vol: PMUSIC_VOL(g.id)});
-    soundHint(arena, g);
+    if(g.id !== 'shout') soundHint(arena, g);
     const mb = $('#hmu'); if(mb) mb.onclick = e => { e.stopPropagation(); const on = !pMusicOn(); localStorage.setItem('cghs_tg_pmusic2', on ? '1' : '0'); mb.classList.toggle('on', on); if(on && R.alive){ SND.unlock(); MUSIC.play(g.id, {seed: m.seed, force: true, vol: PMUSIC_VOL(g.id)}); } else MUSIC.stop(.3); };
     try{ R.cleanup = g.play(arena, api); }catch(e){ console.error(e); }
     addMascot(R, g, arena);
@@ -4316,9 +4316,14 @@ const PREP_MOTION = {key:'motion', label:'📳 흔들기 센서 켜기 (먼저 �
 const PREP_ORIENT = {key:'orient', label:'📱 기울기 센서 켜기 (먼저 눌러요)', fn: async () => {
   try{ if(window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function'){ const r = await DeviceOrientationEvent.requestPermission(); return r === 'granted' ? {ok:true, msg:'기울기 사용 가능!'} : {ok:false, msg:'거절됐어요. 손가락으로 끌어서 참여해요.'}; }
     return {ok:true, msg: 'ontouchstart' in window ? '기울기 사용 가능!' : '센서가 없으면 손가락으로 공을 끌어요.'}; }catch(e){ return {ok:false, msg:'손가락으로 끌어서 참여해요.'}; } }};
+/* 마이크: 자동 음량 조절·잡음 제거를 끄고 "날것" 음량을 그대로 잰다 (녹음·전송 없음) */
+const MIC_OPTS = {audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}};
+const micLive = s => !!s && s.getAudioTracks().some(t => t.readyState === 'live');
+const getMic = async () => { if(micLive(P.micStream)) return P.micStream; P.micStream = await navigator.mediaDevices.getUserMedia(MIC_OPTS); return P.micStream; };
+const IS_PHONE = (() => { const ua = navigator.userAgent; return /Android|iPhone|iPad|iPod|Mobile/i.test(ua) && !/CrOS/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1); })();
 const PREP_MIC = {key:'mic', label:'🎤 마이크 켜기 (먼저 눌러요)', fn: async () => {
-  try{ if(!P.micStream) P.micStream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:false, autoGainControl:false}}); return {ok:true, msg:'마이크 준비 완료! 시작하면 크게 외쳐요!'}; }
-  catch(e){ return {ok:false, msg:'마이크를 쓸 수 없어요. 화면 연타로 응원해요!'}; } }};
+  try{ SND.unlock(); await getMic(); return {ok:true, msg:'마이크 준비 완료! 시작하면 크게 외쳐요!'}; }
+  catch(e){ return {ok:false, msg:'마이크가 막혀 있어요. 주소창 옆 🔒(또는 설정)에서 마이크를 허용해 주세요.'}; } }};
 
 const GAMES = [];
 /* 1 연타왕 */
@@ -4444,7 +4449,7 @@ GAMES.push({id:'shake', name:'흔들흔들', icon:'📳', color:'#ff7a59', desc:
       else if(d > 0) ref = [fx/m, fy/m, fz/m]; };
     api.on(window, 'devicemotion', onMotion);
     // 버튼은 센서가 없는 컴퓨터·크롬북에서만 (휴대폰에는 절대 안 나옴)
-    const ua = navigator.userAgent; const isPhone = /Android|iPhone|iPad|iPod|Mobile/i.test(ua) && !/CrOS/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    const isPhone = IS_PHONE;
     let side = null, lastB = 0;
     const showFallback = () => { if(got || fb || !api.alive) return;
       if(isPhone){ showPerm('흔들기 센서가 꺼져 있어요', '설정 → Safari(또는 브라우저) → 동작 및 방향 접근을 켜고 다시 눌러 주세요'); return; }
@@ -4679,8 +4684,17 @@ GAMES.push({id:'blocks', name:'줄 지우기', icon:'🧱', color:'#8f7bff', des
     const drop = () => { while(!collide(pc.cells, pc.x, pc.y+1)) pc.y++; lock(); };
     newPiece();
     el.innerHTML = `<canvas id="bc" style="position:absolute;left:0;top:0"></canvas><div style="position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;padding:8px">${['◀','▶','⟳','⬇'].map((t,i)=>`<button class="gbtn" data-k="${i}" style="padding:14px 0;font-size:26px;${i===3?'background:linear-gradient(180deg,#ffe06a,#ffd23f)':''}">${t}</button>`).join('')}</div>`;
-    const cv = el.querySelector('#bc'); const W = el.clientWidth, Hh = el.clientHeight - 74; const dpr = Math.min(2, devicePixelRatio||1); cv.width = W*dpr; cv.height = Hh*dpr; cv.style.width = W+'px'; cv.style.height = Hh+'px'; const ctx = cv.getContext('2d'); ctx.scale(dpr,dpr);
-    const cs = Math.floor(Math.min((W - 90)/CW, (Hh - 16)/CH)); const ox = 10, oy = (Hh - cs*CH)/2;
+    // 폰 화면 크기에 맞춰 판 크기를 계산하고, 화면이 바뀌면(회전·주소창 등) 다시 맞춘다
+    const cv = el.querySelector('#bc'); const ctx = cv.getContext('2d'); let W = 0, Hh = 0, cs = 10, ox = 8, oy = 8, PW = 64;
+    const layout = () => { const vv = window.visualViewport; const r = el.getBoundingClientRect();
+      const vw = Math.min(document.documentElement.clientWidth || innerWidth, vv ? vv.width : innerWidth, innerWidth);
+      W = Math.max(200, Math.floor(Math.min(el.clientWidth, vw - Math.max(0, r.left)))); Hh = Math.max(200, el.clientHeight - 74);
+      const dpr = Math.min(2, devicePixelRatio||1); cv.width = W*dpr; cv.height = Hh*dpr; cv.style.width = W+'px'; cv.style.height = Hh+'px'; ctx.setTransform(dpr,0,0,dpr,0,0);
+      PW = W < 340 ? 54 : 66; cs = Math.max(8, Math.floor(Math.min((W - 16 - 10 - PW)/CW, (Hh - 16)/CH)));
+      ox = Math.max(8, Math.floor((W - (cs*CW + 10 + PW))/2)); oy = Math.max(8, (Hh - cs*CH)/2); };
+    layout(); api.after(250, layout); api.after(800, layout);
+    let ro = null; if(window.ResizeObserver){ ro = new ResizeObserver(() => layout()); ro.observe(el); }
+    api.on(window, 'resize', layout); if(window.visualViewport) api.on(window.visualViewport, 'resize', layout);
     el.querySelectorAll('[data-k]').forEach(b => { let rep = null; const act = () => [() => move(-1), () => move(1), rot, drop][+b.dataset.k]();
       api.on(b, 'pointerdown', e => { e.preventDefault(); if(!api.alive) return; act(); if(+b.dataset.k < 2){ clearInterval(rep); rep = setInterval(() => api.alive ? act() : clearInterval(rep), 120); } });
       api.on(b, 'pointerup', () => clearInterval(rep)); api.on(b, 'pointerleave', () => clearInterval(rep)); });
@@ -4693,11 +4707,12 @@ GAMES.push({id:'blocks', name:'줄 지우기', icon:'🧱', color:'#8f7bff', des
       let gy = pc.y; while(!collide(pc.cells, pc.x, gy+1)) gy++;
       pc.cells.forEach(([cx,cy]) => { ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.strokeRect(ox+(pc.x+cx)*cs+2, oy+(gy+cy)*cs+2, cs-4, cs-4); });
       pc.cells.forEach(([cx,cy]) => { if(pc.y+cy >= 0) sq(ox+(pc.x+cx)*cs, oy+(pc.y+cy)*cs, cs, COLS[pc.k]); });
-      const px = ox + cs*CW + 12; ctx.fillStyle = '#cdd8ff'; ctx.font = '800 12px Pretendard'; ctx.textAlign = 'left'; ctx.fillText('다음', px, oy + 14);
-      SH[nextK].forEach(([cx,cy]) => sq(px + cx*14, oy + 24 + cy*14, 14, COLS[nextK]));
-      ctx.fillText('지운 줄', px, oy + 100); ctx.fillStyle = '#fff'; ctx.font = '900 34px Pretendard'; ctx.fillText(lines, px, oy + 136);
+      const px = ox + cs*CW + 10, ns = Math.min(14, Math.floor((PW - 4)/4)); ctx.fillStyle = '#cdd8ff'; ctx.font = '800 12px Pretendard'; ctx.textAlign = 'left'; ctx.fillText('다음', px, oy + 14);
+      SH[nextK].forEach(([cx,cy]) => sq(px + cx*ns, oy + 24 + cy*ns, ns, COLS[nextK]));
+      ctx.fillStyle = '#cdd8ff'; ctx.font = '800 12px Pretendard'; ctx.fillText('지운 줄', px, oy + 100); ctx.fillStyle = '#fff'; ctx.font = '900 34px Pretendard'; ctx.fillText(lines, px, oy + 136);
       if(fever){ ctx.fillStyle = '#ff5fa2'; ctx.font = '900 14px Pretendard'; ctx.fillText('🔥 피버 x2', px, oy + 170); }
       if(msgT > 0){ msgT -= dt; ctx.fillStyle = '#ffd23f'; ctx.font = '900 26px Pretendard'; ctx.textAlign = 'center'; ctx.fillText(msg, ox + cs*CW/2, oy + cs*CH*.4); } });
+    return () => { ro && ro.disconnect(); };
   }});
 /* 13 폭탄 해체 */
 GAMES.push({id:'bomb', name:'폭탄 해체', icon:'💣', color:'#ff6b3d', desc:'지시대로 전선 끊기', lead:'시간 안에 맞는 선을 끊어라! 틀리면 펑!', kicker:'생각해 · 서바이벌', dur:45, unit:'개', viz:'tiles', dingText:'💥 펑!', tags:['두뇌','서바이벌'],
@@ -4848,24 +4863,42 @@ GAMES.push({id:'star', name:'한마음 별잡기', icon:'⭐', color:'#ffc23d', 
   }});
 /* 17 함성 대결 */
 GAMES.push({id:'shout', name:'함성 대결', icon:'📣', color:'#ff5f5f', desc:'모든 팀 동시 함성', lead:'우리 팀 이름을 가장 크게 외쳐라!', kicker:'마이크 · 모든 팀 동시', dur:10, unit:'점', viz:'jars', botMax:650, tags:['마이크'], prep: PREP_MIC,
-  how:['시작하면 폰 마이크에 대고 팀 이름을 크게!','소리가 클수록 게이지가 차고 점수가 쌓여요','마이크가 없으면 화면 연타로 응원'], tip:'폰은 입에서 한 뼘 떨어뜨리기 · [마이크 켜기]를 먼저!',
+  how:['시작 전에 [마이크 켜기] → [허용]','시작하면 폰 마이크에 대고 팀 이름을 크게! 실제 소리 크기를 재요','클수록·오래 외칠수록 점수가 쌓여요 · 화면 터치로는 점수가 안 올라요'], tip:'폰은 입에서 한 뼘 · 마이크 구멍(폰 아래쪽)을 손으로 막지 마세요',
   play(el, api){
-    const {c, ctx, W, H} = api.canvas(); let analyser = null, buf = null, level = 0, sc = 0, src = null, tapB = 0; const rings = [];
-    const setup = s => { const ac = SND.ac(); if(!ac) return; src = ac.createMediaStreamSource(s); analyser = ac.createAnalyser(); analyser.fftSize = 1024; buf = new Float32Array(analyser.fftSize); src.connect(analyser); };
-    if(P.micStream) setup(P.micStream); else navigator.mediaDevices?.getUserMedia({audio:true}).then(s => { P.micStream = s; if(api.alive) setup(s); }).catch(() => {});
-    tapDown(c, api, () => { if(!analyser){ tapB = Math.min(100, tapB + 14); SND.tap(); } });
+    const {c, ctx, W, H} = api.canvas(); let an = null, buf = null, src = null, sink = null, level = 0, sc = 0, peak = 0, err = false, ov = null, tapB = 0; const rings = [];
+    const setup = s => { const ac = SND.ac(); if(!ac || !api.alive) return; try{ src && src.disconnect(); }catch(e){}
+      src = ac.createMediaStreamSource(s); an = ac.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = 0; buf = new Float32Array(an.fftSize);
+      sink = ac.createGain(); sink.gain.value = 0; src.connect(an); an.connect(sink); sink.connect(ac.destination); };   // 무음 출력에 연결해야 모든 브라우저에서 분석이 돈다
+    const acquire = async () => { try{ setup(await getMic()); err = false; }catch(e){ err = true; } check(); };
+    const ready = () => { const ac = SND.ac(); return an && ac && ac.state === 'running' && micLive(P.micStream); };
+    // 마이크가 안 켜졌거나 소리 엔진이 잠겨 있으면 큰 버튼으로 안내 (휴대폰은 터치 대체 없음)
+    const check = () => { if(!api.alive) return; if(ready() || (!IS_PHONE && err)){ if(ov){ ov.remove(); ov = null; } return; }
+      if(!ov){ ov = document.createElement('div'); ov.className = 'shkgo'; el.appendChild(ov); }
+      ov.innerHTML = `<div style="font-size:54px">🎤</div><div style="font-size:20px">${err ? '마이크가 막혀 있어요' : '마이크를 켜야 함성을 잴 수 있어요'}</div><button>마이크 켜기</button><div style="font-size:13px;opacity:.8">${err ? '주소창 옆 🔒(아이폰은 설정 → Safari → 마이크)에서 허용한 뒤 다시 눌러 주세요' : '버튼을 누르고 [허용]을 눌러 주세요 · 소리 크기만 재고 녹음하지 않아요'}</div>`;
+      ov.querySelector('button').onclick = () => { SND.unlock(); const ac = SND.ac(); ac && ac.resume && ac.resume(); acquire(); api.after(400, check); }; };
+    acquire(); api.after(900, check); api.every(1500, check);
+    // 휴대폰이 아닌 기기(마이크 없는 PC)에서만 화면 연타 대체
+    tapDown(c, api, () => { if(IS_PHONE || an || !err) return; tapB = Math.min(100, tapB + 14); SND.tap(); });
     api.loop(dt => {
-      let lv = 0; if(analyser){ analyser.getFloatTimeDomainData(buf); let s = 0; for(const v of buf) s += v*v; const db = 20*Math.log10(Math.sqrt(s/buf.length) + 1e-9); lv = clamp((db + 52)/44*100, 0, 100); } else { tapB = Math.max(0, tapB - 60*dt); lv = tapB; }
-      level += (lv - level)*Math.min(1, dt*12); sc += level*dt; api.report({v: Math.floor(sc), s: sc, hud: Math.floor(sc)+''});
+      let lv = 0, db = -99;
+      if(an && ready()){ an.getFloatTimeDomainData(buf); let s = 0; for(const v of buf) s += v*v; db = 20*Math.log10(Math.sqrt(s/buf.length) + 1e-9);
+        lv = clamp((db + 46)/38*100, 0, 100); }        // -46 dBFS(조용함) → 0 · -8 dBFS(폰 앞 큰 함성) → 100
+      else if(!IS_PHONE && err){ tapB = Math.max(0, tapB - 60*dt); lv = tapB; }
+      level += (lv - level)*Math.min(1, dt*(lv > level ? 14 : 6)); peak = Math.max(peak, level);
+      sc += level*dt; api.report({v: Math.floor(sc), s: sc, hud: Math.floor(sc)+''});
       if(level > 20 && Math.random() < level/200) rings.push({r: 60, a: 1});
       const g = ctx.createRadialGradient(W/2, H*.42, 10, W/2, H*.42, H*.7); g.addColorStop(0, `rgba(255,95,95,${.15 + level/250})`); g.addColorStop(1, '#120614'); ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
       for(let i = rings.length-1; i >= 0; i--){ const r = rings[i]; r.r += 260*dt; r.a -= dt*1.2; ctx.strokeStyle = `rgba(255,210,63,${Math.max(0,r.a)})`; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(W/2, H*.42, r.r, 0, 7); ctx.stroke(); if(r.a <= 0) rings.splice(i,1); }
       const s = 130 + level*1.2; drawChar(ctx, api.char, W/2, H*.42 + s*.8 + Math.sin(performance.now()/60)*level/20, s*1.6);
+      // 음량 게이지 + 최고 기록 표시
       const bw = W*.8, bx = W*.1, by = H*.78; ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.fillRect(bx, by, bw, 26); const lg = ctx.createLinearGradient(bx,0,bx+bw,0); lg.addColorStop(0,'#2ee6b6'); lg.addColorStop(.6,'#ffd23f'); lg.addColorStop(1,'#ff5f5f'); ctx.fillStyle = lg; ctx.fillRect(bx, by, bw*level/100, 26);
-      ctx.fillStyle = '#fff'; ctx.font = '900 30px Pretendard'; ctx.textAlign = 'center'; ctx.fillText(analyser ? (level > 70 ? '최고예요!! 📣' : level > 35 ? '더 크게!' : '와아아아!') : '마이크 없음 → 화면 연타!', W/2, H*.14);
+      ctx.fillStyle = '#fff'; ctx.fillRect(bx + bw*peak/100 - 2, by - 6, 4, 38);
+      ctx.font = '800 15px Pretendard'; ctx.textAlign = 'left'; ctx.fillText(`음량 ${Math.round(level)}`, bx, by + 50); ctx.textAlign = 'right'; ctx.fillStyle = '#ffd23f'; ctx.fillText(`최고 ${Math.round(peak)}`, bx + bw, by + 50);
+      ctx.fillStyle = '#fff'; ctx.font = '900 30px Pretendard'; ctx.textAlign = 'center';
+      ctx.fillText(an ? (level > 70 ? '최고예요!! 📣' : level > 35 ? '더 크게!' : level > 8 ? '와아아아!' : '크게 외쳐요! 🎤') : (!IS_PHONE && err ? '마이크 없음 → 화면 연타!' : '마이크 준비 중…'), W/2, H*.14);
       ctx.font = '900 54px Pretendard'; ctx.fillText(Math.floor(sc), W/2, by - 18);
     });
-    return () => { try{ src && src.disconnect(); }catch(e){} };
+    return () => { try{ src && src.disconnect(); sink && sink.disconnect(); }catch(e){} if(ov) ov.remove(); };
   }});
 /* 18 홀짝 계산기 */
 GAMES.push({id:'oddeven', name:'홀짝 계산기', icon:'🧮', color:'#a07bff', desc:'두뇌', lead:'홀? 짝? 계산 결과를 빨리 맞혀요!', kicker:'생각해 · 팀원 모두 참여', dur:25, unit:'개', viz:'tiles', botMax:18, tags:['계산'],
@@ -5146,7 +5179,7 @@ GAMES.push({id:'sail', name:'돛단배 레이스', icon:'⛵', color:'#3fd0f0', 
   play(el, api){
     const {c, ctx, W, H} = api.canvas(); let an = null, fbuf = null, tbuf = null, src = null, wind = 0, dist = 0, swipe = 0; const sprays = [];
     const setup = s => { const ac = SND.ac(); if(!ac) return; src = ac.createMediaStreamSource(s); an = ac.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = .3; fbuf = new Float32Array(an.frequencyBinCount); tbuf = new Float32Array(an.fftSize); src.connect(an); };
-    if(P.micStream) setup(P.micStream); else navigator.mediaDevices?.getUserMedia({audio:true}).then(s => { P.micStream = s; if(api.alive) setup(s); }).catch(() => {});
+    getMic().then(s => { if(api.alive) setup(s); }).catch(() => {});
     let sy = null; api.on(c, 'pointerdown', e => { e.preventDefault(); sy = e.clientY; }); api.on(c, 'pointermove', e => { if(sy === null || an) return; const d = sy - e.clientY; if(d > 0){ swipe = Math.min(100, swipe + d*.6); } sy = e.clientY; }); api.on(window, 'pointerup', () => sy = null);
     api.loop(dt => {
       let w = 0;
