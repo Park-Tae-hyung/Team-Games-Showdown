@@ -4408,7 +4408,7 @@ GAMES.push({id:'beat', name:'박자왕', icon:'🎵', color:'#ff5fa2', desc:'음
   }});
 /* 3 흔들흔들 */
 GAMES.push({id:'shake', name:'흔들흔들', icon:'📳', color:'#ff7a59', desc:'폰 흔들기', lead:'흔든 만큼 도토리가 쌓여요!', kicker:'빠르게 · 팀원 모두 참여', dur:15, unit:'회', viz:'jars', botMax:80, tags:['흔들기 센서'], prep: PREP_MOTION,
-  how:['폰을 꽉 쥐고 위아래로 힘껏 흔들기','흔들 때마다 나무에서 도토리가 떨어져요','센서 없는 기기(크롬북)만 버튼 — 흔드는 게 훨씬 빨라요'], tip:'아이폰은 [흔들기 센서 켜기]를 먼저! 폰 놓치지 않게 손목 끈·꽉 쥐기!',
+  how:['폰을 꽉 쥐고 위아래로 힘껏 흔들기 — 만보기처럼 흔든 횟수만큼!','화면 터치로는 점수가 안 올라요 · 흔들 때마다 도토리가 떨어져요','센서 없는 컴퓨터·크롬북만 버튼 사용'], tip:'아이폰은 [흔들기 센서 켜기]를 먼저! 폰 놓치지 않게 손목 끈·꽉 쥐기!',
   play(el, api){
     const {c, ctx, W, H} = api.canvas(); const acorns = []; let shakeA = 0, fill = 0;
     const tree = (sway) => {
@@ -4421,25 +4421,43 @@ GAMES.push({id:'shake', name:'흔들흔들', icon:'📳', color:'#ff7a59', desc:
     const jarX = W/2, jarY = H - 20, jarW = Math.min(170, W*.5), jarH = H*.26;
     const drop = () => { acorns.push({x: W/2 + (Math.random()-.5)*160, y: H*.35, vy: 0, r: Math.random()*6}); };
     const hit = () => { if(!api.alive) return; api.add(1); SND.tap(); api.vib(15); shakeA = 1; drop(); };
-    // ── 실제 흔들기 감지: 중력을 뺀 가속도의 크기가 임계값을 넘었다가 내려오면 1회 ──
-    let got = false, gInit = false, gx = 0, gy = 0, gz = 0, up = false, lastC = 0, fb = null, ov = null;
+    // ── 만보기 방식 흔들기 감지 ──
+    // ① 중력 제거 → ② 저역 필터(톡 치는 짧은 충격은 걸러짐) → ③ 한쪽으로 크게 움직였다가 "반대쪽으로 크게" 돌아올 때 1회
+    // ④ 화면을 터치한 직후 0.35초는 무시(터치 충격으로 점수가 오르지 않게)
+    let got = false, gInit = false, gx = 0, gy = 0, gz = 0, fx = 0, fy = 0, fz = 0, ref = null, lastC = 0, blockUntil = 0, fb = null, ov = null, lastTs = 0;
+    const T = 7.5;   // 필터 후 임계값 (m/s²)
+    const block = () => { blockUntil = performance.now() + 350; ref = null; };
+    api.on(window, 'pointerdown', block, {capture:true}); api.on(window, 'touchstart', block, {capture:true, passive:true});
     const onMotion = e => { const la = e.acceleration, ag = e.accelerationIncludingGravity; let x, y, z;
       if(la && la.x != null && (Math.abs(la.x) + Math.abs(la.y) + Math.abs(la.z)) > 1e-4){ x = la.x; y = la.y; z = la.z || 0; }
-      else if(ag && ag.x != null){ if(!gInit){ gx = ag.x; gy = ag.y; gz = ag.z || 0; gInit = true; } gx += (ag.x - gx)*.08; gy += (ag.y - gy)*.08; gz += ((ag.z || 0) - gz)*.08; x = ag.x - gx; y = ag.y - gy; z = (ag.z || 0) - gz; }
+      else if(ag && ag.x != null){ if(!gInit){ gx = ag.x; gy = ag.y; gz = ag.z || 0; gInit = true; } gx += (ag.x - gx)*.06; gy += (ag.y - gy)*.06; gz += ((ag.z || 0) - gz)*.06; x = ag.x - gx; y = ag.y - gy; z = (ag.z || 0) - gz; }
       else return;
       if(!got){ got = true; if(fb){ fb.remove(); fb = null; } if(ov){ ov.remove(); ov = null; } }
-      const m = Math.sqrt(x*x + y*y + z*z), now = performance.now();
-      if(!up && m > 11 && now - lastC > 110){ up = true; lastC = now; hit(); } else if(up && m < 4.5) up = false; };
+      const now = performance.now(); const dtm = lastTs ? Math.min(.1, (now - lastTs)/1000) : .016; lastTs = now;
+      const a = 1 - Math.exp(-dtm*2*Math.PI*6);   // 약 6Hz 저역 필터
+      fx += (x - fx)*a; fy += (y - fy)*a; fz += (z - fz)*a;
+      if(now < blockUntil) return;
+      const m = Math.sqrt(fx*fx + fy*fy + fz*fz); if(m < T) return;
+      if(!ref){ ref = [fx/m, fy/m, fz/m]; return; }            // 첫 방향 기억
+      const d = (fx*ref[0] + fy*ref[1] + fz*ref[2]);
+      if(d < -T && now - lastC > 90){ lastC = now; ref = [fx/m, fy/m, fz/m]; hit(); }   // 반대 방향으로 크게 → 1회
+      else if(d > 0) ref = [fx/m, fy/m, fz/m]; };
     api.on(window, 'devicemotion', onMotion);
-    // 센서가 정말 없는 기기(크롬북 등)만 버튼 — 센서보다 느리게(초당 최대 4회)
+    // 버튼은 센서가 없는 컴퓨터·크롬북에서만 (휴대폰에는 절대 안 나옴)
+    const ua = navigator.userAgent; const isPhone = /Android|iPhone|iPad|iPod|Mobile/i.test(ua) && !/CrOS/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
     let side = null, lastB = 0;
-    const showFallback = () => { if(got || fb || !api.alive) return; fb = document.createElement('div'); fb.style.cssText = 'position:absolute;left:0;right:0;bottom:0;padding:10px;z-index:5';
-      fb.innerHTML = '<div style="text-align:center;font-size:12px;font-weight:800;color:#ffd9c8;margin-bottom:6px">흔들기 센서가 없는 기기예요 · 버튼을 번갈아 (흔드는 것보다 느려요)</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="gbtn" data-s="l" style="padding:24px 0">⬅ 흔들</button><button class="gbtn" data-s="r" style="padding:24px 0">흔들 ➡</button></div>';
+    const showFallback = () => { if(got || fb || !api.alive) return;
+      if(isPhone){ showPerm('흔들기 센서가 꺼져 있어요', '설정 → Safari(또는 브라우저) → 동작 및 방향 접근을 켜고 다시 눌러 주세요'); return; }
+      fb = document.createElement('div'); fb.style.cssText = 'position:absolute;left:0;right:0;bottom:0;padding:10px;z-index:5';
+      fb.innerHTML = '<div style="text-align:center;font-size:12px;font-weight:800;color:#ffd9c8;margin-bottom:6px">흔들기 센서가 없는 컴퓨터·크롬북이에요 · 버튼을 번갈아 (흔드는 것보다 느려요)</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="gbtn" data-s="l" style="padding:24px 0">⬅ 흔들</button><button class="gbtn" data-s="r" style="padding:24px 0">흔들 ➡</button></div>';
       el.appendChild(fb); fb.querySelectorAll('button').forEach(b => tapDown(b, api, () => { const now = performance.now(); if(side === b.dataset.s || now - lastB < 250) return; side = b.dataset.s; lastB = now; hit(); })); };
     const needPerm = window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === 'function';
+    const showPerm = (title, sub) => { if(ov || got || !api.alive) return; ov = document.createElement('div'); ov.className = 'shkgo';
+      ov.innerHTML = `<div style="font-size:54px">📳</div><div style="font-size:20px">${title}</div><button>흔들기 센서 켜기</button><div style="font-size:13px;opacity:.8">${sub}</div>`; el.appendChild(ov);
+      ov.querySelector('button').onclick = async () => { let r = 'granted'; if(needPerm){ try{ r = await DeviceMotionEvent.requestPermission(); }catch(e){ r = 'denied'; } }
+        if(ov){ ov.remove(); ov = null; } api.after(1500, () => { if(!got) (r === 'granted' && !isPhone) ? showFallback() : showPerm('센서가 아직 꺼져 있어요', r === 'granted' ? '폰을 한 번 흔들어 보세요. 그래도 안 되면 다른 브라우저(크롬·사파리)로 들어와 주세요' : '설정 → Safari → 동작 및 방향 접근을 켜고 다시 눌러 주세요'); }); }; };
     api.after(700, () => { if(got || !api.alive) return;
-      if(needPerm){ ov = document.createElement('div'); ov.className = 'shkgo'; ov.innerHTML = '<div style="font-size:54px">📳</div><div style="font-size:20px">폰을 흔들려면 센서를 켜야 해요</div><button>흔들기 센서 켜기</button><div style="font-size:13px;opacity:.8">버튼을 누른 뒤 [허용]을 눌러 주세요</div>'; el.appendChild(ov);
-        ov.querySelector('button').onclick = async () => { let r = 'denied'; try{ r = await DeviceMotionEvent.requestPermission(); }catch(e){} if(ov){ ov.remove(); ov = null; } if(r !== 'granted') showFallback(); else api.after(1500, () => { if(!got) showFallback(); }); }; }
+      if(needPerm) showPerm('폰을 흔들려면 센서를 켜야 해요', '버튼을 누른 뒤 [허용]을 눌러 주세요 · 화면 터치로는 점수가 안 올라요');
       else api.after(1100, showFallback); });
     api.loop(dt => {
       shakeA *= Math.pow(.02, dt); const sway = Math.sin(performance.now()/40)*shakeA*8;
