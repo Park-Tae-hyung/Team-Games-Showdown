@@ -4230,15 +4230,33 @@ function soundHint(arena, g){
 }
 
 /* ---------- 게임 중 내 캐릭터(마스코트) ---------- */
-const MASCOT = {beat:'left:4px;top:6px;height:78px', mole:'left:50%;bottom:6px;height:118px;margin-left:-42px', lemon:'left:12px;bottom:10px;height:150px',
+const MASCOT = {beat:'left:4px;top:6px;height:78px', mole:'right:4px;top:4px;height:96px', lemon:'left:12px;bottom:10px;height:150px',
   ruler:'left:10px;bottom:10px;height:130px', stop10:'left:50%;bottom:12px;height:140px;margin-left:-50px', blocks:'right:2px;top:44%;height:92px', bomb:'left:8px;bottom:8px;height:112px',
   oddeven:'left:50%;bottom:12px;height:150px;margin-left:-55px', lr:'left:50%;top:50%;height:128px;margin-left:-45px', balloon:'left:6px;top:20%;height:124px',
   rps:'left:4px;top:6px;height:118px', gugu:'right:8px;bottom:6px;height:112px', order:'right:4px;top:4px;height:84px',
-  memory:'left:50%;bottom:6px;height:128px;margin-left:-45px', safe:'right:8px;bottom:6px;height:100px', diff:'left:50%;bottom:6px;height:128px;margin-left:-45px'};
+  memory:'left:4px;top:4px;height:96px', safe:'right:8px;bottom:6px;height:100px', diff:'right:4px;top:4px;height:96px'};
 const REACT_TXT = {hop: ['좋아!','나이스!','굿!','오예!','최고!'], cheer: ['해냈다!','끝!','수고!']};
+const MASCOT_SPOTS = ['right:4px;top:4px', 'left:4px;top:4px', 'right:4px;bottom:4px', 'left:4px;bottom:4px', 'right:2px;top:40%', 'left:2px;top:40%'];
+const MASCOT_OBS = 'button,input,[data-i],[data-k],[data-v],[data-d],[data-c],.prompt,.qcard,.rpscard,.disp,.dots,.kpad,.g4n,.ballo,.cell,.tile';
+// 캐릭터가 게임 요소(버튼·숫자·문제)와 겹치는 넓이
+function mascotHit(el, arena){
+  const m = el.getBoundingClientRect(), ar = arena.getBoundingClientRect(); if(!m.width) return 0; let a = 0;
+  arena.querySelectorAll(MASCOT_OBS).forEach(x => { if(el.contains(x)) return; const r = x.getBoundingClientRect(); if(!r.width || !r.height) return;
+    const w = Math.min(m.right, r.right) - Math.max(m.left, r.left), h = Math.min(m.bottom, r.bottom) - Math.max(m.top, r.top); if(w > 0 && h > 0) a += w*h; });
+  if(m.left < ar.left - 1 || m.right > ar.right + 1 || m.top < ar.top - 1 || m.bottom > ar.bottom + 1) a += 1e6; return a; }
+function placeMascot(el, arena, pref){
+  const tries = [pref, ...[110, 86, 66].flatMap(hh => MASCOT_SPOTS.map(s => `${s};height:${hh}px`))];
+  let best = pref, bs = Infinity;
+  for(const t of tries){ el.style.cssText = t + ';transition:none'; const s = mascotHit(el, arena); if(s < bs){ bs = s; best = t; } if(s === 0) break; }
+  el.style.cssText = best + ';transition:none'; }
 function addMascot(R, g, arena){
   const pos = MASCOT[g.id]; let el = null;
-  if(pos){ el = document.createElement('div'); el.className = 'pmascot'; el.style.cssText = pos; el.innerHTML = `<img src="${chImgSrc(P.ch)}" alt="">`; arena.appendChild(el); }
+  if(pos){ el = document.createElement('div'); el.className = 'pmascot'; el.style.cssText = pos; el.innerHTML = `<img src="${chImgSrc(P.ch)}" alt="">`; arena.appendChild(el);
+    // 버튼·숫자판·문제를 가리지 않는 자리로 자동 이동 (화면 크기·판 크기가 바뀌어도 다시 확인)
+    const im = el.querySelector('img'); const go = () => { if(R.alive && el.isConnected) placeMascot(el, arena, pos); };
+    (im.complete ? Promise.resolve() : new Promise(r => { im.onload = im.onerror = r; })).then(() => { setTimeout(go, 120); setTimeout(go, 700); });
+    R.timers.push(setInterval(() => { if(R.alive && el.isConnected && mascotHit(el, arena) > 0) go(); }, 1200));
+    const onRs = () => setTimeout(go, 200); window.addEventListener('resize', onRs); R.offs.push(() => window.removeEventListener('resize', onRs)); }
   let lastHop = 0, n = 0, tmo = null;
   R.react = (kind, txt) => { if(!el) return; const now = performance.now();
     if(kind === 'hop'){ if(now - lastHop < 260) return; lastHop = now; n++; }
