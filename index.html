@@ -2937,10 +2937,13 @@ function modal(html, onMount){
 const SND = {
   ctx: null, on: localStorage.getItem('cghs_tg_mute') !== '1',
   ac(){ if(!this.ctx){ try{ this.ctx = new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'}); this.ctx.onstatechange = () => { (this._ls||[]).forEach(f => { try{ f(this.ctx.state); }catch(e){} }); }; }catch(e){} } if(this.ctx && this.ctx.state !== 'running' && this.ctx.state !== 'closed'){ try{ this.ctx.resume(); }catch(e){} } return this.ctx; },
+  // iOS 오디오 세션: 'playback'이면 마이크가 막히므로, 마이크 게임 동안에는 'play-and-record'
+  micMode: false,
+  session(){ try{ const want = this.micMode ? 'play-and-record' : 'playback'; if(navigator.audioSession && navigator.audioSession.type !== want) navigator.audioSession.type = want; }catch(e){} },
   onState(f){ (this._ls ||= []).push(f); return () => { this._ls = this._ls.filter(x => x !== f); }; },
   running(){ return !!(this.ctx && this.ctx.state === 'running'); },
   // 휴대폰 소리 잠금 해제: 터치할 때마다 시도 (iOS 화면 잠금/앱 전환 후에도 다시 풀림)
-  unlock(){ try{ if(navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; }catch(e){}
+  unlock(){ this.session();
     const c = this.ac(); if(!c) return; if(c.state === 'running' && this._unlocked) return;
     try{ const b = c.createBuffer(1, 1, 22050), s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0); this._unlocked = true; }catch(e){}
     if(!this._el){ try{ const el = new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA='); el.loop = false; el.muted = false; el.playsInline = true; el.setAttribute('playsinline',''); this._el = el; el.play().catch(() => {}); }catch(e){} } },
@@ -4089,6 +4092,7 @@ function playerSel(sel){
     bindChg();
     if(g.prep){ const b = $('#prepb'), st = $('#prepst');
       if(P.prepOK && P.prepOK[g.prep.key]){ b.textContent = '✅ 준비 완료!'; b.disabled = true; }
+      if(g.prep.key === 'mic' && !(P.prepOK && P.prepOK.mic)) setTimeout(() => { if(document.body.contains(b) && !b.disabled) b.onclick(); }, 400);   // 준비 화면이 뜨자마자 [허용] 창
       b.onclick = async () => { SND.ac(); const r = await g.prep.fn(); P.prepOK = P.prepOK || {}; if(r.ok){ P.prepOK[g.prep.key] = true; b.textContent = '✅ 준비 완료!'; b.disabled = true; } st.textContent = r.msg || ''; };
     }
   } else if(sel.k === 'quiz'){
@@ -4152,7 +4156,7 @@ function playerStartGame(m){
   const payload = f => ({t:'sc', id:P.id, tm:P.tm, r:m.r, s: Math.round((R.st.s||0)*10)/10, v: R.st.v, p: R.st.p, d: R.st.d, x: R.st.x, w: R.st.w, f: f || R.st.f ? 1 : 0});
   const sendNow = (f) => { const pl = payload(f); R.sentKey = JSON.stringify(pl); P.net.sendUp(pl); };
   function finish(){
-    if(R.done) return; R.done = true; R.alive = false; MUSIC.stop(.8);
+    if(R.done) return; R.done = true; R.alive = false; MUSIC.stop(.8); if(g.prep && g.prep.key === 'mic') setTimeout(releaseMic, 300);   // 마이크 게임이 끝나면 마이크를 끄고 iOS 소리 세션을 원래대로
     R.timers.forEach(id => { clearTimeout(id); clearInterval(id); }); R.offs.forEach(f => f()); try{ R.cleanup && R.cleanup(); }catch(e){}
     sendNow(1); setTimeout(() => sendNow(1), 900);
     SND.good(); P.playing = false; R.react && R.react('cheer', '끝!');
@@ -4319,11 +4323,45 @@ const PREP_ORIENT = {key:'orient', label:'📱 기울기 센서 켜기 (먼저 �
 /* 마이크: 자동 음량 조절·잡음 제거를 끄고 "날것" 음량을 그대로 잰다 (녹음·전송 없음) */
 const MIC_OPTS = {audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}};
 const micLive = s => !!s && s.getAudioTracks().some(t => t.readyState === 'live');
-const getMic = async () => { if(micLive(P.micStream)) return P.micStream; P.micStream = await navigator.mediaDevices.getUserMedia(MIC_OPTS); return P.micStream; };
+const IN_APP = /KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp|; wv\)/i.test(navigator.userAgent);
+const micErrMsg = e => { const n = (e && e.name) || '';
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return IN_APP ? '이 앱 안 브라우저는 마이크를 못 써요. 오른쪽 위 ⋮ → [다른 브라우저로 열기](크롬·사파리)로 들어와 주세요.' : '이 브라우저는 마이크를 못 써요. 크롬이나 사파리로 들어와 주세요.';
+  if(n === 'NotFoundError' || n === 'DevicesNotFoundError') return '마이크를 찾을 수 없어요. 이어폰을 빼고 다시 눌러 주세요.';
+  if(n === 'NotReadableError' || n === 'TrackStartError' || n === 'AbortError') return '다른 앱(통화·녹음·카메라)이 마이크를 쓰고 있어요. 그 앱을 닫고 다시 눌러 주세요.';
+  if(n === 'NotAllowedError' || n === 'PermissionDeniedError' || n === 'SecurityError') return IN_APP ? '앱 안 브라우저가 마이크를 막았어요. 오른쪽 위 ⋮ → [다른 브라우저로 열기](크롬·사파리)로 들어와 주세요.' : '마이크가 거절됐어요. 주소창 왼쪽 🔒(아이폰은 주소창 [가가] → 웹사이트 설정) → 마이크 [허용] 후 다시 눌러 주세요.';
+  return '마이크를 켜지 못했어요 (' + (n || '알 수 없음') + '). 새로고침 후 다시 눌러 주세요.'; };
+const getMic = async () => { if(micLive(P.micStream)) return P.micStream;
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ const e = new Error('nomd'); e.name = 'NoMediaDevices'; throw e; }
+  SND.micMode = true; SND.session();        // iOS: 'playback' 세션이면 마이크가 막힘 → 녹음 가능한 세션으로
+  try{ P.micStream = await navigator.mediaDevices.getUserMedia(MIC_OPTS); }
+  catch(e){ if(e && /NotAllowed|PermissionDenied|Security|NotFound|DevicesNotFound/.test(e.name)) throw e;
+    P.micStream = await navigator.mediaDevices.getUserMedia({audio:true}); }   // 옵션을 못 맞추는 기기는 기본 설정으로 재시도
+  return P.micStream; };
+const releaseMic = () => { try{ P.micStream && P.micStream.getTracks().forEach(t => t.stop()); }catch(e){} P.micStream = null; SND.micMode = false; SND.session(); if(P.prepOK) P.prepOK.mic = false; };
+/* 마이크 게임 공통 관문: 시작하자마자 브라우저 [허용] 창을 띄우고, 안 켜졌으면 큰 버튼(누르면 바로 [허용] 창) */
+function micGate(el, api, onStream){
+  let ov = null, emsg = '', denied = false, busy = false;
+  const ok = () => micLive(P.micStream) && SND.running();
+  const ask = async () => { if(busy) return; busy = true;
+    try{ const s = await getMic(); emsg = ''; denied = false; if(api.alive) onStream(s); }
+    catch(e){ emsg = micErrMsg(e); denied = /NotAllowed|PermissionDenied|Security/.test((e && e.name) || ''); }
+    busy = false; render(); };
+  const render = () => { if(!api.alive) return;
+    if(ok()){ if(ov){ ov.remove(); ov = null; } return; }
+    if(!ov){ ov = document.createElement('div'); ov.className = 'shkgo'; el.appendChild(ov); }
+    const key = emsg + '|' + denied + '|' + micLive(P.micStream); if(ov.dataset.k === key) return; ov.dataset.k = key;
+    const granted = micLive(P.micStream);
+    ov.innerHTML = `<div style="font-size:54px">🎤</div><div style="font-size:20px">${granted ? '화면을 한 번 눌러 주세요' : emsg ? '마이크를 아직 못 켰어요' : '마이크를 허용해 주세요'}</div><button>${granted ? '▶ 시작하기' : '🎤 마이크 허용하기'}</button><div style="font-size:13px;opacity:.85;max-width:320px;line-height:1.5">${granted ? '소리 엔진을 깨우는 중이에요' : emsg || '버튼을 누르면 [허용] 창이 떠요 → [허용]을 눌러 주세요<br>소리 크기만 재고 녹음하지 않아요'}</div>${denied ? '<button class="rl" style="font-size:16px;padding:12px 20px;background:#3a3f6a;color:#fff;box-shadow:none">↻ 허용으로 바꾼 뒤 새로고침</button>' : ''}`;
+    ov.querySelector('button').onclick = () => { SND.micMode = true; SND.unlock(); ask(); };
+    const rl = ov.querySelector('.rl'); if(rl) rl.onclick = () => location.reload(); };
+  if(micLive(P.micStream)) onStream(P.micStream); else ask();      // 게임 시작과 동시에 [허용] 창
+  api.after(600, render); api.every(1000, render);
+  return { get err(){ return !!emsg; }, get ok(){ return ok(); } };
+}
 const IS_PHONE = (() => { const ua = navigator.userAgent; return /Android|iPhone|iPad|iPod|Mobile/i.test(ua) && !/CrOS/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1); })();
 const PREP_MIC = {key:'mic', label:'🎤 마이크 켜기 (먼저 눌러요)', fn: async () => {
-  try{ SND.unlock(); await getMic(); return {ok:true, msg:'마이크 준비 완료! 시작하면 크게 외쳐요!'}; }
-  catch(e){ return {ok:false, msg:'마이크가 막혀 있어요. 주소창 옆 🔒(또는 설정)에서 마이크를 허용해 주세요.'}; } }};
+  try{ await getMic(); SND.unlock(); return {ok:true, msg:'마이크 준비 완료! 시작하면 크게 외쳐요!'}; }
+  catch(e){ return {ok:false, msg: micErrMsg(e)}; } }};
 
 const GAMES = [];
 /* 1 연타왕 */
@@ -4865,25 +4903,18 @@ GAMES.push({id:'star', name:'한마음 별잡기', icon:'⭐', color:'#ffc23d', 
 GAMES.push({id:'shout', name:'함성 대결', icon:'📣', color:'#ff5f5f', desc:'모든 팀 동시 함성', lead:'우리 팀 이름을 가장 크게 외쳐라!', kicker:'마이크 · 모든 팀 동시', dur:10, unit:'점', viz:'jars', botMax:650, tags:['마이크'], prep: PREP_MIC,
   how:['시작 전에 [마이크 켜기] → [허용]','시작하면 폰 마이크에 대고 팀 이름을 크게! 실제 소리 크기를 재요','클수록·오래 외칠수록 점수가 쌓여요 · 화면 터치로는 점수가 안 올라요'], tip:'폰은 입에서 한 뼘 · 마이크 구멍(폰 아래쪽)을 손으로 막지 마세요',
   play(el, api){
-    const {c, ctx, W, H} = api.canvas(); let an = null, buf = null, src = null, sink = null, level = 0, sc = 0, peak = 0, err = false, ov = null, tapB = 0; const rings = [];
+    const {c, ctx, W, H} = api.canvas(); let an = null, buf = null, src = null, sink = null, level = 0, sc = 0, peak = 0, tapB = 0; const rings = [];
     const setup = s => { const ac = SND.ac(); if(!ac || !api.alive) return; try{ src && src.disconnect(); }catch(e){}
       src = ac.createMediaStreamSource(s); an = ac.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = 0; buf = new Float32Array(an.fftSize);
       sink = ac.createGain(); sink.gain.value = 0; src.connect(an); an.connect(sink); sink.connect(ac.destination); };   // 무음 출력에 연결해야 모든 브라우저에서 분석이 돈다
-    const acquire = async () => { try{ setup(await getMic()); err = false; }catch(e){ err = true; } check(); };
-    const ready = () => { const ac = SND.ac(); return an && ac && ac.state === 'running' && micLive(P.micStream); };
-    // 마이크가 안 켜졌거나 소리 엔진이 잠겨 있으면 큰 버튼으로 안내 (휴대폰은 터치 대체 없음)
-    const check = () => { if(!api.alive) return; if(ready() || (!IS_PHONE && err)){ if(ov){ ov.remove(); ov = null; } return; }
-      if(!ov){ ov = document.createElement('div'); ov.className = 'shkgo'; el.appendChild(ov); }
-      ov.innerHTML = `<div style="font-size:54px">🎤</div><div style="font-size:20px">${err ? '마이크가 막혀 있어요' : '마이크를 켜야 함성을 잴 수 있어요'}</div><button>마이크 켜기</button><div style="font-size:13px;opacity:.8">${err ? '주소창 옆 🔒(아이폰은 설정 → Safari → 마이크)에서 허용한 뒤 다시 눌러 주세요' : '버튼을 누르고 [허용]을 눌러 주세요 · 소리 크기만 재고 녹음하지 않아요'}</div>`;
-      ov.querySelector('button').onclick = () => { SND.unlock(); const ac = SND.ac(); ac && ac.resume && ac.resume(); acquire(); api.after(400, check); }; };
-    acquire(); api.after(900, check); api.every(1500, check);
+    const gate = micGate(el, api, setup);   // 시작하자마자 [허용] 창
     // 휴대폰이 아닌 기기(마이크 없는 PC)에서만 화면 연타 대체
-    tapDown(c, api, () => { if(IS_PHONE || an || !err) return; tapB = Math.min(100, tapB + 14); SND.tap(); });
+    tapDown(c, api, () => { if(IS_PHONE || an || !gate.err) return; tapB = Math.min(100, tapB + 14); SND.tap(); });
     api.loop(dt => {
       let lv = 0, db = -99;
-      if(an && ready()){ an.getFloatTimeDomainData(buf); let s = 0; for(const v of buf) s += v*v; db = 20*Math.log10(Math.sqrt(s/buf.length) + 1e-9);
+      if(an && gate.ok){ an.getFloatTimeDomainData(buf); let s = 0; for(const v of buf) s += v*v; db = 20*Math.log10(Math.sqrt(s/buf.length) + 1e-9);
         lv = clamp((db + 46)/38*100, 0, 100); }        // -46 dBFS(조용함) → 0 · -8 dBFS(폰 앞 큰 함성) → 100
-      else if(!IS_PHONE && err){ tapB = Math.max(0, tapB - 60*dt); lv = tapB; }
+      else if(!IS_PHONE && gate.err){ tapB = Math.max(0, tapB - 60*dt); lv = tapB; }
       level += (lv - level)*Math.min(1, dt*(lv > level ? 14 : 6)); peak = Math.max(peak, level);
       sc += level*dt; api.report({v: Math.floor(sc), s: sc, hud: Math.floor(sc)+''});
       if(level > 20 && Math.random() < level/200) rings.push({r: 60, a: 1});
@@ -4895,10 +4926,10 @@ GAMES.push({id:'shout', name:'함성 대결', icon:'📣', color:'#ff5f5f', desc
       ctx.fillStyle = '#fff'; ctx.fillRect(bx + bw*peak/100 - 2, by - 6, 4, 38);
       ctx.font = '800 15px Pretendard'; ctx.textAlign = 'left'; ctx.fillText(`음량 ${Math.round(level)}`, bx, by + 50); ctx.textAlign = 'right'; ctx.fillStyle = '#ffd23f'; ctx.fillText(`최고 ${Math.round(peak)}`, bx + bw, by + 50);
       ctx.fillStyle = '#fff'; ctx.font = '900 30px Pretendard'; ctx.textAlign = 'center';
-      ctx.fillText(an ? (level > 70 ? '최고예요!! 📣' : level > 35 ? '더 크게!' : level > 8 ? '와아아아!' : '크게 외쳐요! 🎤') : (!IS_PHONE && err ? '마이크 없음 → 화면 연타!' : '마이크 준비 중…'), W/2, H*.14);
+      ctx.fillText(an ? (level > 70 ? '최고예요!! 📣' : level > 35 ? '더 크게!' : level > 8 ? '와아아아!' : '크게 외쳐요! 🎤') : (!IS_PHONE && gate.err ? '마이크 없음 → 화면 연타!' : '마이크 준비 중…'), W/2, H*.14);
       ctx.font = '900 54px Pretendard'; ctx.fillText(Math.floor(sc), W/2, by - 18);
     });
-    return () => { try{ src && src.disconnect(); sink && sink.disconnect(); }catch(e){} if(ov) ov.remove(); };
+    return () => { try{ src && src.disconnect(); sink && sink.disconnect(); }catch(e){} };
   }});
 /* 18 홀짝 계산기 */
 GAMES.push({id:'oddeven', name:'홀짝 계산기', icon:'🧮', color:'#a07bff', desc:'두뇌', lead:'홀? 짝? 계산 결과를 빨리 맞혀요!', kicker:'생각해 · 팀원 모두 참여', dur:25, unit:'개', viz:'tiles', botMax:18, tags:['계산'],
@@ -5175,15 +5206,15 @@ GAMES.push({id:'kart', name:'카트 레이스', icon:'🏎️', color:'#ff4f8b',
 
 /* 돛단배 레이스 */
 GAMES.push({id:'sail', name:'돛단배 레이스', icon:'⛵', color:'#3fd0f0', desc:'입으로 "후~" 바람', lead:'폰 아래쪽에 "후~" 불어 우리 팀 돛단배를 밀어요!', kicker:'마이크 · 팀원 모두 참여', dur:20, unit:'m', viz:'bars', botMax:260, tags:['마이크'], prep: PREP_MIC,
-  how:['시작하면 폰 마이크 켜기 (바람 소리 크기만 재고 녹음하지 않아요)','3·2·1 신호가 나오면 폰 아래쪽(충전 구멍 옆)에 "후~" 길게!','말소리·박수는 바람으로 안 쳐요 · 팀원 평균 거리로 겨뤄요'], tip:'마이크가 없으면 배를 위로 쓸어 올려 바람을 보내요',
+  how:['시작하면 폰 마이크 켜기 (바람 소리 크기만 재고 녹음하지 않아요)','3·2·1 신호가 나오면 폰 아래쪽(충전 구멍 옆)에 "후~" 길게!','말소리·박수는 바람으로 안 쳐요 · 팀원 평균 거리로 겨뤄요'], tip:'[허용] 창이 뜨면 꼭 [허용]! · 폰은 마이크 바람으로만 움직여요',
   play(el, api){
     const {c, ctx, W, H} = api.canvas(); let an = null, fbuf = null, tbuf = null, src = null, wind = 0, dist = 0, swipe = 0; const sprays = [];
-    const setup = s => { const ac = SND.ac(); if(!ac) return; src = ac.createMediaStreamSource(s); an = ac.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = .3; fbuf = new Float32Array(an.frequencyBinCount); tbuf = new Float32Array(an.fftSize); src.connect(an); };
-    getMic().then(s => { if(api.alive) setup(s); }).catch(() => {});
-    let sy = null; api.on(c, 'pointerdown', e => { e.preventDefault(); sy = e.clientY; }); api.on(c, 'pointermove', e => { if(sy === null || an) return; const d = sy - e.clientY; if(d > 0){ swipe = Math.min(100, swipe + d*.6); } sy = e.clientY; }); api.on(window, 'pointerup', () => sy = null);
+    let sink = null; const setup = s => { const ac = SND.ac(); if(!ac) return; try{ src && src.disconnect(); }catch(e){} src = ac.createMediaStreamSource(s); an = ac.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = .3; fbuf = new Float32Array(an.frequencyBinCount); tbuf = new Float32Array(an.fftSize); sink = ac.createGain(); sink.gain.value = 0; src.connect(an); an.connect(sink); sink.connect(ac.destination); };
+    const gate = micGate(el, api, setup);   // 시작하자마자 [허용] 창 · 휴대폰은 마이크로만 참여
+    let sy = null; api.on(c, 'pointerdown', e => { e.preventDefault(); sy = e.clientY; }); api.on(c, 'pointermove', e => { if(sy === null || an || IS_PHONE || !gate.err) return; const d = sy - e.clientY; if(d > 0){ swipe = Math.min(100, swipe + d*.6); } sy = e.clientY; }); api.on(window, 'pointerup', () => sy = null);
     api.loop(dt => {
       let w = 0;
-      if(an){ an.getFloatFrequencyData(fbuf); an.getFloatTimeDomainData(tbuf); let ss = 0; for(const x of tbuf) ss += x*x; const db = 20*Math.log10(Math.sqrt(ss/tbuf.length) + 1e-9);
+      if(an && gate.ok){ an.getFloatFrequencyData(fbuf); an.getFloatTimeDomainData(tbuf); let ss = 0; for(const x of tbuf) ss += x*x; const db = 20*Math.log10(Math.sqrt(ss/tbuf.length) + 1e-9);
         const hz = SND.ctx.sampleRate/an.fftSize; const a = Math.floor(150/hz), b = Math.floor(4000/hz); let lg = 0, ar = 0, n = 0; for(let i=a;i<b;i++){ const p = Math.pow(10, fbuf[i]/10) + 1e-12; lg += Math.log(p); ar += p; n++; }
         const flat = Math.exp(lg/n)/(ar/n); const loud = clamp((db + 50)/40, 0, 1); w = loud * clamp((flat - .08)/.25, 0, 1) * 100; }
       else { swipe = Math.max(0, swipe - 50*dt); w = swipe; }
@@ -5206,7 +5237,7 @@ GAMES.push({id:'sail', name:'돛단배 레이스', icon:'⛵', color:'#3fd0f0', 
       ctx.fillStyle = '#fff'; ctx.font = '900 34px Pretendard'; ctx.textAlign = 'center'; ctx.fillText(dist.toFixed(1) + ' m', W/2, H*.38 + 0);
       ctx.font = '800 16px Pretendard'; ctx.fillText(an ? (wind > 40 ? '좋아요! 계속 후~~' : '폰 아래쪽에 "후~"') : '마이크 없음 → 배를 위로 쓸어 올려요', W/2, H - 74);
     });
-    return () => { try{ src && src.disconnect(); }catch(e){} };
+    return () => { try{ src && src.disconnect(); sink && sink.disconnect(); }catch(e){} };
   }});
 
 /* 스카이다이빙 착지왕 */
